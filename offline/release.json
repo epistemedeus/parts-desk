@@ -1,9 +1,9 @@
 {
   "files": [
     {
-      "bytes": 3461,
+      "bytes": 3752,
       "file": "README.md",
-      "sha256": "b6e9cf415fd9b2340ca5672bc0ffaf66bca6fbb4e4996cbd16d05cf9fdc84b80"
+      "sha256": "f38eacb7b16b20f41d12f734f19e1fc86633eab2fe882218c7236ffeec5c0aa9"
     },
     {
       "bytes": 688,
@@ -26,9 +26,9 @@
       "sha256": "debd63ad03e2726d230d963daded3a3a8644b1dbb99f7e8f25267a4d946fce0a"
     },
     {
-      "bytes": 33849,
+      "bytes": 36431,
       "file": "metrology_seal.py",
-      "sha256": "5aed08e0f2ab991c64395709424895165aa3795b742c690d05c82d32c04c00c2"
+      "sha256": "182191e4083799662f19a8796a1599ae8a14b2c7f0000f337879349767ac01a1"
     },
     {
       "bytes": 3897,
@@ -56,9 +56,9 @@
       "sha256": "2536b94d2a83b95c2fef6f0e047dfaf5831955f1c5773c3b39ff45823e78231f"
     },
     {
-      "bytes": 30327,
+      "bytes": 32159,
       "file": "tests.py",
-      "sha256": "bfa694e45dd81500513c05700411eb42b1ba18e0f159d310d695549fd8cbfdd3"
+      "sha256": "fc3c5fa65418c328e39a01ef82e436cd2fe1bdea30de35dd0199d5a0d54896a0"
     }
   ],
   "note": "Allowlist for the offline kit. Hashes cover exact file bytes.",

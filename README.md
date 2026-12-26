@@ -19,17 +19,22 @@ curl -fsS https://parts-desk.epistemedeus.workers.dev/v1/parts/ST-3215-C046
 
 ## Compare offers privately
 
-Run the fictional example with Python 3.12 from this repository.
+Try two fictional orders from the repository root with Python 3.12.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r offline/requirements.txt
 .venv/bin/python offline/client.py sample
+.venv/bin/python worked_example.py
+.venv/bin/python offline/metrology_seal.py self-test
 ```
 
-The example has two lines. Sorting compatible offers by unit price gives a delivered cost of $890. Counting freight once per supplier finds an $848 plan. The default output shows a feasible plan with one supplier and keeps prices local.
+* **Freight changes the winner.** Picking the lowest unit prices costs $890 delivered. Grouping the order with one supplier brings it down to $848.
+* **One answer changes the order.** The only confirmed V1.1 offer for OpenArm J3 and J4 costs $775. Set the budget to $774.99 and no offer qualifies. Confirm V1.1 with the second supplier and the same order costs $724.
 
-Use the [file format and worked examples](offline/README.md) for your own data. The [evidence verifier](offline/metrology_seal.py) checks a report against the public keys you supply. The [local broker](offline/intent_clear.py) binds private records to commitment cards and checks both approvals before disclosure. Keep records, keys and broker state with the trusted operator.
+Use the [file format and examples](offline/README.md) to compare your own prices locally. The [broker](offline/intent_clear.py) matches private records and checks both approvals before disclosure.
+
+The self-test uses temporary test keys to check a signature and reject a mismatched key. To verify your own report, follow the [instructions for issuer files](offline/README.md). To reproduce the original $848 result independently, use the [source and expected results](proof/validation-request.json).
 
 ## Connect an agent
 

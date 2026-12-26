@@ -728,6 +728,54 @@ def _result(ok: bool, verdict: str, checks: list[dict], digest: str | None) -> d
     }
 
 
+def self_test() -> dict:
+    """Pinned-signature check on ephemeral synthetic TEST keys. Not a certificate."""
+    key = Ed25519PrivateKey.generate()
+    priv = key.private_bytes_raw()
+    pub = key.public_key().public_bytes_raw()
+    manifest = specimen()
+    manifest["marking"] = MARKING_TEST
+    manifest["issuer"] = {
+        "id": "TEST-ISSUER-SELF",
+        "kid": "TEST-KID-SELF",
+        "role": "dossier-issuer",
+    }
+    envelope = sign_canonical(manifest, priv)
+    trusted = [
+        {
+            "kid": "TEST-KID-SELF",
+            "issuer_id": "TEST-ISSUER-SELF",
+            "public_key_b64": _b64(pub),
+        }
+    ]
+    gold = verify_envelope({"envelope": envelope, "trusted_keys": trusted})
+    other = Ed25519PrivateKey.generate()
+    swapped = verify_envelope(
+        {
+            "envelope": envelope,
+            "trusted_keys": [
+                {
+                    "kid": "TEST-KID-SELF",
+                    "issuer_id": "TEST-ISSUER-SELF",
+                    "public_key_b64": _b64(other.public_key().public_bytes_raw()),
+                }
+            ],
+        }
+    )
+    gold_ok = bool(gold.get("ok")) and gold.get("verdict") in {"pass", "pass_signature_only"}
+    negative_ok = (not bool(swapped.get("ok"))) and swapped.get("verdict") == "fail"
+    return {
+        "ok": gold_ok and negative_ok,
+        "operation": "self-test",
+        "synthetic": True,
+        "marking": MARKING_TEST,
+        "pinned_signature": "pass" if gold_ok else "fail",
+        "negative_control": "fail" if negative_ok else "unexpected",
+        "manifest_sha256": envelope.get("manifest_sha256"),
+        "note": "Ephemeral synthetic TEST keys generated in memory. Not a certificate, registration, lab result, or live organization signature.",
+    }
+
+
 def handle(operation: str, payload: dict) -> dict:
     if not isinstance(payload, dict):
         return {"ok": False, "verdict": "fail", "error": "payload must be an object"}
@@ -744,7 +792,9 @@ def handle(operation: str, payload: dict) -> dict:
     if operation == "verify":
         # Local-only. No network.
         return verify_envelope(payload)
-    return {"ok": False, "verdict": "fail", "error": "unsupported operation", "supported": ["sample", "verify"]}
+    if operation == "self-test":
+        return self_test()
+    return {"ok": False, "verdict": "fail", "error": "unsupported operation", "supported": ["sample", "verify", "self-test"]}
 
 
 def _cli(argv: list[str]) -> int:
@@ -753,8 +803,9 @@ def _cli(argv: list[str]) -> int:
 
     if len(argv) < 2 or argv[1] in {"-h", "--help"}:
         sys.stdout.write(
-            "metrology_seal.py sample|verify|digest\n"
+            "metrology_seal.py sample|verify|digest|self-test\n"
             "verify ENVELOPE.json --trusted PINS.json [--fresh PINS.json] [--prior MANIFEST.json] [--bind-claim ID --bind-sku SKU]\n"
+            "self-test runs a pinned signature and a negative control on ephemeral synthetic TEST keys\n"
         )
         return 0
     try:
@@ -773,6 +824,11 @@ def _cli_dispatch(argv: list[str]) -> int:
         json.dump(handle("sample", {}), sys.stdout, indent=2, sort_keys=True)
         sys.stdout.write("\n")
         return 0
+    if cmd == "self-test":
+        result = self_test()
+        json.dump(result, sys.stdout, indent=2, sort_keys=True)
+        sys.stdout.write("\n")
+        return 0 if result.get("ok") else 1
     if cmd == "digest":
         if len(argv) < 3:
             sys.stderr.write("digest needs a manifest JSON file\n")
@@ -796,12 +852,20 @@ def _cli_dispatch(argv: list[str]) -> int:
                 continue
             sys.stderr.write("unknown verify argument\n")
             return 2
-        envelope = json.loads(Path(argv[2]).read_text(encoding="utf-8"))
+        envelope_path = Path(argv[2])
+        if not envelope_path.is_file():
+            sys.stderr.write("verify needs an existing envelope JSON file\n")
+            return 2
+        trusted_path = Path(flags["trusted"]) if flags.get("trusted") else None
+        if trusted_path is not None and not trusted_path.is_file():
+            sys.stderr.write("verify needs an existing trusted pins JSON file\n")
+            return 2
+        envelope = json.loads(envelope_path.read_text(encoding="utf-8"))
         if "envelope" in envelope and isinstance(envelope["envelope"], dict) and "manifest" not in envelope:
             envelope = envelope["envelope"]
         payload: dict[str, Any] = {"envelope": envelope, "trusted_keys": []}
-        if flags.get("trusted"):
-            payload["trusted_keys"] = json.loads(Path(flags["trusted"]).read_text(encoding="utf-8"))
+        if trusted_path is not None:
+            payload["trusted_keys"] = json.loads(trusted_path.read_text(encoding="utf-8"))
         if flags.get("fresh"):
             payload["fresh_pins"] = json.loads(Path(flags["fresh"]).read_text(encoding="utf-8"))
         if flags.get("prior"):

@@ -55,7 +55,7 @@ The A2A reply is an immediate message with the same public record as text and as
 
 `GET /v1/kit` returns the recipe for the offline kit. The A2A card lists the skill Get the parts kit and points `documentationUrl` at `/llms.txt`. MCP tool `get_parts_kit` returns the same typed recipe.
 
-The recipe names the canonical repository `https://github.com/epistemedeus/parts-desk` and the SHA-256 of `offline/release.json`. Run the kit on your machine. Parts lists and offers stay in local files. The sample command prints a fictional feasible plan. Written quotes go to contact@neomorphic.io. Prices are on `GET /v1/offers`.
+The recipe names the canonical repository `https://github.com/epistemedeus/parts-desk` and the SHA-256 of `offline/release.json`. Run the listed commands in order from the repository root with Python 3.12. Parts lists and offers stay in local files. The sample command prints a fictional feasible plan. The last command checks a pinned signature on ephemeral synthetic TEST keys. Written quotes go to contact@neomorphic.io. Prices are on `GET /v1/offers`.
 
 ## What the records show
 

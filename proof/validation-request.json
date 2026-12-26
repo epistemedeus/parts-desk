@@ -1,0 +1,54 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#validation-request",
+  "purpose": "Deterministic offchain validation request. Not a certificate or blockchain action.",
+  "python": "3.12",
+  "source": {
+    "repository": "https://github.com/epistemedeus/parts-desk",
+    "commit": "66875762f221a9fb5e28a711ffad759baa776407",
+    "tree": "2d2cad8b74e0d32a8c913898c737f723694c61df",
+    "code": "https://github.com/epistemedeus/parts-desk/blob/66875762f221a9fb5e28a711ffad759baa776407/offline/client.py",
+    "sample": "https://github.com/epistemedeus/parts-desk/blob/66875762f221a9fb5e28a711ffad759baa776407/offline/sample.json",
+    "release": "https://github.com/epistemedeus/parts-desk/blob/66875762f221a9fb5e28a711ffad759baa776407/offline/release.json",
+    "metrology": "https://github.com/epistemedeus/parts-desk/blob/66875762f221a9fb5e28a711ffad759baa776407/offline/metrology_seal.py"
+  },
+  "inputs": {
+    "offline/client.py": {
+      "bytes": 28105,
+      "sha256": "6c86ddec2ac971b4e0a446a5196b8eed80cf20f86a0c12acd4b9944e061d4c33"
+    },
+    "offline/sample.json": {
+      "bytes": 3886,
+      "sha256": "86b5a0a115f23d77744faf01da5cadee3a2b5644a7d386b768e168a162997444"
+    },
+    "offline/release.json": {
+      "bytes": 1916,
+      "sha256": "fe69f6c0c44f383b7461ff46f784fd966693ebb5dbda5d228acb178a90cbcb41"
+    },
+    "offline/metrology_seal.py": {
+      "bytes": 33849,
+      "sha256": "5aed08e0f2ab991c64395709424895165aa3795b742c690d05c82d32c04c00c2"
+    },
+    "specimen_manifest_sha256": "dc4276795e5f5ea52bcba51ddfdbe9f10fa5887e77bf426c8c58230034c2f7a5"
+  },
+  "reproduction": {
+    "checkout": "git clone https://github.com/epistemedeus/parts-desk.git && cd parts-desk && git checkout 66875762f221a9fb5e28a711ffad759baa776407",
+    "install": "python3 -m pip install -r offline/requirements.txt",
+    "command": "python3 offline/client.py run --input offline/sample.json --private-out plan.private.json",
+    "manifest": "python3 offline/metrology_seal.py sample",
+    "note": "Generate the private plan on the validator machine. The public sample output hides supplier names and cost."
+  },
+  "expected": {
+    "sample_ok": true,
+    "sample_feasible": true,
+    "sample_status": "optimal",
+    "sample_supplier_count": 1,
+    "sample_line_count": 2,
+    "sample_rejected_offer_count": 6,
+    "plan_cost_cents": 84800,
+    "plan_suppliers_used": ["fictional-east"],
+    "one_cent_lower_budget_cents": 84799,
+    "one_cent_lower_status": "infeasible",
+    "one_cent_lower_feasible": false,
+    "specimen_manifest_sha256": "dc4276795e5f5ea52bcba51ddfdbe9f10fa5887e77bf426c8c58230034c2f7a5"
+  }
+}

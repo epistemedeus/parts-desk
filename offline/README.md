@@ -57,14 +57,20 @@ python3 shipping.py allocate --input allocate.sample.json
 
 `allocate.sample.json` is a fictional compatible catalog. Freight is counted once per supplier. The approved budget covers goods plus that freight.
 
-Read the unsigned metrology specimen, then verify a signed envelope against keys you pin:
+Read the unsigned metrology specimen, then run the isolated self-test. The self-test signs with ephemeral synthetic TEST keys, checks the pinned signature, and checks a wrong pin:
 
 ```
 python3 metrology_seal.py sample
+python3 metrology_seal.py self-test
+```
+
+To verify your own report, supply the two real files you hold:
+
+```
 python3 metrology_seal.py verify envelope.json --trusted pins.json
 ```
 
-A valid signature is not a factory test, a registry record, or a physical measurement. Source hashes in the specimen and compiler citations are dated examples, not a live OEM certificate. Earlier English page hashes in those two modules can differ because they are separate dated captures.
+If `envelope.json` or `pins.json` is missing, the command exits and names the missing file. A valid signature is not a factory test, a registry record, or a physical measurement. Source hashes in the specimen and compiler citations are dated examples, not a live OEM certificate. Earlier English page hashes in those two modules can differ because they are separate dated captures.
 
 ## Invoice check
 

@@ -718,6 +718,52 @@ class KitTests(unittest.TestCase):
             self.assertNotIn("this VM", meter.stdout)
             self.assertIn("dated examples", meter.stdout)
 
+    def test_recipe_self_test_and_missing_own_files(self):
+        env = self._cli_env()
+        repo = ROOT.parent
+        recipe = [
+            [PY, "-B", "offline/metrology_seal.py", "self-test"],
+        ]
+        proc = subprocess.run(
+            recipe[0],
+            cwd=repo,
+            capture_output=True,
+            text=True,
+            env=env,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        body = json.loads(proc.stdout)
+        self.assertTrue(body["ok"])
+        self.assertTrue(body["synthetic"])
+        self.assertEqual(body["pinned_signature"], "pass")
+        self.assertEqual(body["negative_control"], "fail")
+        self.assertIn("TEST FIXTURE ONLY", body["marking"])
+        self.assertNotIn("private", proc.stdout.lower())
+        missing = subprocess.run(
+            [PY, "-B", "offline/metrology_seal.py", "verify", "envelope.json", "--trusted", "pins.json"],
+            cwd=repo,
+            capture_output=True,
+            text=True,
+            env=env,
+            check=False,
+        )
+        self.assertEqual(missing.returncode, 2)
+        self.assertIn("existing envelope JSON file", missing.stderr)
+        with tempfile.TemporaryDirectory(prefix="kit-pins-") as tmp:
+            envelope = Path(tmp) / "envelope.json"
+            envelope.write_text("{}", encoding="utf-8")
+            missing_pins = subprocess.run(
+                [PY, "-B", "metrology_seal.py", "verify", str(envelope), "--trusted", "pins.json"],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                env=env,
+                check=False,
+            )
+            self.assertEqual(missing_pins.returncode, 2)
+            self.assertIn("existing trusted pins JSON file", missing_pins.stderr)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

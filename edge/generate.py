@@ -33,7 +33,7 @@ OFFLINE_RELEASE = HERE.parent / "offline" / "release.json"
 KIT_REPO = os.environ.get("PARTS_KIT_REPO", "https://github.com/epistemedeus/parts-desk")
 KIT_RELEASE_SHA256 = os.environ.get(
     "PARTS_KIT_RELEASE_SHA256",
-    "fe69f6c0c44f383b7461ff46f784fd966693ebb5dbda5d228acb178a90cbcb41",
+    "0802e763277aac1a444d2708b926ebfdb3f73d17ed86e7ab30c49cbd6056f59d",
 )
 KIT_IMAGE = "https://neomorphic.io/favicon.svg"
 KIT_NANDA = (
@@ -108,7 +108,7 @@ def kit_record() -> dict:
             "python3 offline/client.py sample",
             "python3 offline/client.py run --input offline/sample.json",
             "python3 offline/metrology_seal.py sample",
-            "python3 offline/metrology_seal.py verify envelope.json --trusted pins.json",
+            "python3 offline/metrology_seal.py self-test",
         ],
         "sample": {
             "ok": True,
