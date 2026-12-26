@@ -470,7 +470,7 @@ class LiveWorkerTests(unittest.TestCase):
         self.assertEqual(body["release_file"], "offline/release.json")
         self.assertEqual(
             body["release_sha256"],
-            "0802e763277aac1a444d2708b926ebfdb3f73d17ed86e7ab30c49cbd6056f59d",
+            "d166cbb9a59abac7be6d2e1572fad26c7d9dbfed01304a3bfd66e5f616c13489",
         )
         self.assertTrue(body["commands"])
         self.assertTrue(any("client.py sample" in cmd for cmd in body["commands"]))
@@ -580,7 +580,7 @@ class LiveWorkerTests(unittest.TestCase):
         self.assertIn("/v1/kit", llms)
         self.assertIn("get_parts_kit", llms)
         self.assertIn("https://github.com/epistemedeus/parts-desk", llms)
-        self.assertIn("0802e763277aac1a444d2708b926ebfdb3f73d17ed86e7ab30c49cbd6056f59d", llms)
+        self.assertIn("d166cbb9a59abac7be6d2e1572fad26c7d9dbfed01304a3bfd66e5f616c13489", llms)
         self.assertIn("contact@neomorphic.io", llms)
         self.assertNotIn("\u2014", llms)
         self.assertNotIn("\u2013", llms)

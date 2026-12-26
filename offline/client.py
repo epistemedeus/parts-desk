@@ -137,6 +137,209 @@ def _catalog_revision(raw: Any) -> str | None:
     return str(raw).strip()
 
 
+def _ratio_token(raw: Any) -> str | None:
+    if raw in (None, ""):
+        return None
+    text = str(raw).strip()
+    return text or None
+
+
+def _ratio_key(raw: Any) -> str | None:
+    token = _ratio_token(raw)
+    if token is None:
+        return None
+    return token.replace(":", "/").replace(" ", "") or None
+
+
+def _compiled_ratio(compiled_line: dict[str, Any]) -> str | None:
+    ratio = compiled_line.get("ratio") or {}
+    if isinstance(ratio, dict):
+        return _ratio_token(ratio.get("project_claim") or ratio.get("value"))
+    return _ratio_token(ratio)
+
+
+def _line_identity(
+    sku: Any,
+    joint: Any,
+    revision: Any,
+    voltage_v: Any = None,
+    ratio: Any = None,
+    torque_mnm: Any = None,
+    mass_mg: Any = None,
+) -> tuple[Any, ...]:
+    voltage = None if voltage_v is None else float(voltage_v)
+    torque = None if torque_mnm is None else int(torque_mnm)
+    mass = None if mass_mg is None else int(mass_mg)
+    return (
+        canonical_sku(sku),
+        str(joint or ""),
+        _catalog_revision(revision) or "",
+        voltage,
+        _ratio_key(ratio) or "",
+        torque,
+        mass,
+    )
+
+
+def _compiled_identity(compiled_line: dict[str, Any]) -> tuple[Any, ...]:
+    voltage = (compiled_line.get("voltage") or {}).get("value_v")
+    return _line_identity(
+        compiled_line.get("sku"),
+        compiled_line.get("joint"),
+        compiled_line.get("revision"),
+        voltage,
+        _compiled_ratio(compiled_line),
+        _line_torque_mnm(compiled_line),
+        _line_mass_mg(compiled_line),
+    )
+
+
+def _eligible_compiled_lines(compiled: dict[str, Any]) -> list[dict[str, Any]]:
+    eligible_rows = compiled.get("solver_handoff", {}).get("eligible_lines") or []
+    matched: list[dict[str, Any]] = []
+    used: set[int] = set()
+    for row in eligible_rows:
+        for idx, line in enumerate(compiled.get("lines") or []):
+            if idx in used:
+                continue
+            if line.get("sku") != row.get("sku"):
+                continue
+            if (line.get("joint") or None) != (row.get("joint") or None):
+                continue
+            if _catalog_revision(line.get("revision")) != _catalog_revision(row.get("revision")):
+                continue
+            if int(line.get("qty") or 0) != int(row.get("qty") or 0):
+                continue
+            matched.append(line)
+            used.add(idx)
+            break
+    return matched
+
+
+def _identity_groups(lines: list[dict[str, Any]]) -> dict[str, set[tuple[Any, ...]]]:
+    groups: dict[str, set[tuple[Any, ...]]] = {}
+    for line in lines:
+        sku = canonical_sku(line.get("sku"))
+        groups.setdefault(sku, set()).add(_compiled_identity(line))
+    return groups
+
+
+def _distinct_sku_specs(lines: list[dict[str, Any]]) -> bool:
+    return any(len(idents) > 1 for idents in _identity_groups(lines).values())
+
+
+def _packet_line_identity(line: dict[str, Any]) -> tuple[Any, ...]:
+    voltage = line.get("voltage_v")
+    return (
+        canonical_sku(line.get("sku")),
+        str(line.get("joint") or line.get("role") or ""),
+        _catalog_revision(line.get("revision")) or "",
+        None if voltage is None else float(voltage),
+        _ratio_key(line.get("ratio")) or "",
+    )
+
+
+def _packet_distinct_sku_specs(packet: dict[str, Any]) -> bool:
+    groups: dict[str, set[tuple[Any, ...]]] = {}
+    for line in packet.get("lines") or []:
+        if not isinstance(line, dict):
+            continue
+        sku = canonical_sku(line.get("sku"))
+        groups.setdefault(sku, set()).add(_packet_line_identity(line))
+    return any(len(idents) > 1 for idents in groups.values())
+
+
+def _compiled_catalog_ratio(compiled_line: dict[str, Any]) -> str | None:
+    ratio = compiled_line.get("ratio") or {}
+    if isinstance(ratio, dict):
+        return _ratio_token(ratio.get("value"))
+    return _ratio_token(ratio)
+
+
+def _buyer_ratio_mismatch(packet: dict[str, Any], compiled: dict[str, Any]) -> bool:
+    compiled_lines = [line for line in compiled.get("lines") or [] if isinstance(line, dict)]
+    for raw in packet.get("lines") or []:
+        if not isinstance(raw, dict):
+            continue
+        buyer_ratio = _ratio_key(raw.get("ratio"))
+        if not buyer_ratio:
+            continue
+        sku = canonical_sku(raw.get("sku"))
+        joint = raw.get("joint") or raw.get("role")
+        revision = _catalog_revision(raw.get("revision"))
+        matched = None
+        for line in compiled_lines:
+            if line.get("sku") != sku:
+                continue
+            if joint and line.get("joint") and joint != line.get("joint"):
+                continue
+            line_rev = _catalog_revision(line.get("revision"))
+            if revision and line_rev and revision != line_rev:
+                continue
+            matched = line
+            break
+        if matched is None:
+            continue
+        catalog_ratio = _ratio_key(_compiled_catalog_ratio(matched))
+        if catalog_ratio and buyer_ratio != catalog_ratio:
+            return True
+    return False
+
+
+def _economics(row: dict[str, Any]) -> tuple[Any, ...]:
+    return (row.get("capacity"), row.get("moq"), row.get("unit_cents"), row.get("freight_cents"))
+
+
+def _offer_conflicts(accepted: list[dict[str, Any]]) -> bool:
+    seen: dict[tuple[Any, ...], tuple[Any, ...]] = {}
+    for row in accepted:
+        key = (row.get("supplier"), row.get("identity"))
+        econ = _economics(row)
+        prior = seen.get(key)
+        if prior is None:
+            seen[key] = econ
+            continue
+        if prior != econ:
+            return True
+    return False
+
+
+def _matching_buyer_line(
+    compiled_lines: list[dict[str, Any]],
+    sku: str,
+    joint: Any,
+    offer_rev: str | None,
+    offer_line: dict[str, Any],
+) -> dict[str, Any] | None:
+    candidates = []
+    for line in compiled_lines:
+        if line.get("sku") != sku:
+            continue
+        if joint and line.get("joint") and joint != line.get("joint"):
+            continue
+        buyer_rev = _catalog_revision(line.get("revision"))
+        if sku in REVISION_COEXIST:
+            if buyer_rev is None or offer_rev is None or buyer_rev != offer_rev:
+                continue
+        elif buyer_rev and offer_rev and buyer_rev != offer_rev:
+            continue
+        buyer_voltage = (line.get("voltage") or {}).get("value_v")
+        offer_voltage = offer_line.get("voltage_v")
+        if buyer_voltage is not None and offer_voltage is not None and float(buyer_voltage) != float(offer_voltage):
+            continue
+        buyer_ratio = _ratio_key(_compiled_catalog_ratio(line) or _compiled_ratio(line))
+        offer_ratio = _ratio_key(offer_line.get("ratio"))
+        if buyer_ratio and offer_ratio and buyer_ratio != offer_ratio:
+            continue
+        candidates.append(line)
+    if not candidates:
+        return None
+    identities = {_compiled_identity(line) for line in candidates}
+    if len(identities) > 1:
+        return None
+    return candidates[0]
+
+
 def _validate_packet(packet: dict[str, Any]) -> str | None:
     buyer = packet.get("buyer")
     if not isinstance(buyer, dict):
@@ -295,10 +498,7 @@ def _commercial_mismatch(packet: dict[str, Any], offer: dict[str, Any]) -> str |
 
 def _match_offers(packet: dict[str, Any], compiled: dict[str, Any]) -> dict[str, Any]:
     held = compiled.get("solver_handoff", {}).get("held_lines") or []
-    eligible_compiled = {
-        (row["sku"], row.get("joint")): row for row in compiled.get("solver_handoff", {}).get("eligible_lines") or []
-    }
-    compiled_by_sku_joint = {(ln["sku"], ln.get("joint")): ln for ln in compiled.get("lines") or []}
+    eligible_lines = _eligible_compiled_lines(compiled)
     accepted = []
     rejected = []
     ic.set_clock(ic._fixture_clock())
@@ -317,25 +517,22 @@ def _match_offers(packet: dict[str, Any], compiled: dict[str, Any]) -> dict[str,
         for line_i, line in enumerate(offer.get("lines") or []):
             sku = canonical_sku(line.get("sku"))
             joint = line.get("joint")
-            compiled_line = compiled_by_sku_joint.get((sku, joint))
-            if compiled_line is None and joint:
-                rejected.append({"offer": offer_i, "line": line_i, "reason": "identity"})
-                continue
+            offer_rev = _catalog_revision(line.get("revision") or line.get("catalog_revision"))
+            compiled_line = _matching_buyer_line(eligible_lines, sku, joint, offer_rev, line)
             if compiled_line is None:
-                compiled_line = next((ln for ln in compiled.get("lines") or [] if ln["sku"] == sku), None)
-            if compiled_line is None:
-                rejected.append({"offer": offer_i, "line": line_i, "reason": "identity"})
-                continue
-            if joint and compiled_line.get("joint") and joint != compiled_line.get("joint"):
-                rejected.append({"offer": offer_i, "line": line_i, "reason": "identity"})
-                continue
-            if (compiled_line["sku"], compiled_line.get("joint")) not in eligible_compiled and not any(
-                row["sku"] == compiled_line["sku"] for row in eligible_compiled.values()
-            ):
-                rejected.append({"offer": offer_i, "line": line_i, "reason": "held"})
+                known = next((ln for ln in compiled.get("lines") or [] if ln.get("sku") == sku), None)
+                if known is None:
+                    rejected.append({"offer": offer_i, "line": line_i, "reason": "identity"})
+                elif sku in REVISION_COEXIST and (
+                    _catalog_revision(known.get("revision")) is None or offer_rev is None
+                ):
+                    rejected.append({"offer": offer_i, "line": line_i, "reason": "revision"})
+                elif known not in eligible_lines and not any(ln.get("sku") == sku for ln in eligible_lines):
+                    rejected.append({"offer": offer_i, "line": line_i, "reason": "held"})
+                else:
+                    rejected.append({"offer": offer_i, "line": line_i, "reason": "identity"})
                 continue
             buyer_rev = _catalog_revision(compiled_line.get("revision"))
-            offer_rev = _catalog_revision(line.get("revision") or line.get("catalog_revision"))
             if sku in REVISION_COEXIST and (buyer_rev is None or offer_rev is None):
                 rejected.append({"offer": offer_i, "line": line_i, "reason": "revision"})
                 continue
@@ -371,20 +568,59 @@ def _match_offers(packet: dict[str, Any], compiled: dict[str, Any]) -> dict[str,
                     "moq": int(line.get("moq", 1)),
                     "unit_cents": int(line["unit_cents"]),
                     "freight_cents": int(offer["freight_cents"]),
-                    "joint": joint,
+                    "joint": joint or compiled_line.get("joint"),
+                    "revision": buyer_rev,
+                    "identity": _compiled_identity(compiled_line),
                 }
             )
     return {"accepted": accepted, "rejected": rejected, "held": held}
 
 
 def _solver_lines(compiled: dict[str, Any]) -> list[dict[str, Any]]:
-    lines = []
-    for row in compiled.get("solver_handoff", {}).get("eligible_lines") or []:
-        lines.append({"sku": row["sku"], "quantity": int(row["qty"])})
+    eligible = _eligible_compiled_lines(compiled)
+    if _distinct_sku_specs(eligible):
+        return []
     merged: dict[str, int] = {}
-    for row in lines:
-        merged[row["sku"]] = merged.get(row["sku"], 0) + row["quantity"]
-    return [{"sku": sku, "quantity": qty} for sku, qty in merged.items()]
+    order: list[str] = []
+    for row in eligible:
+        sku = row["sku"]
+        if sku not in merged:
+            order.append(sku)
+            merged[sku] = 0
+        merged[sku] += int(row["qty"])
+    return [{"sku": sku, "quantity": merged[sku]} for sku in order]
+
+
+def _allocation_identity(compiled: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    meta: dict[str, dict[str, Any]] = {}
+    for line in _eligible_compiled_lines(compiled):
+        meta[line["sku"]] = {
+            "revision": _catalog_revision(line.get("revision")),
+            "joint": line.get("joint"),
+            "voltage_v": (line.get("voltage") or {}).get("value_v"),
+            "ratio": _compiled_ratio(line),
+        }
+    return meta
+
+
+def _stamp_plan_identity(plan: dict[str, Any], compiled: dict[str, Any]) -> dict[str, Any]:
+    meta = _allocation_identity(compiled)
+    stamped = dict(plan)
+    allocations = []
+    for row in plan.get("allocations") or []:
+        item = dict(row)
+        extra = meta.get(item.get("sku")) or {}
+        if extra.get("revision") is not None:
+            item["revision"] = extra["revision"]
+        if extra.get("joint"):
+            item["joint"] = extra["joint"]
+        if extra.get("voltage_v") is not None:
+            item["voltage_v"] = extra["voltage_v"]
+        if extra.get("ratio"):
+            item["ratio"] = extra["ratio"]
+        allocations.append(item)
+    stamped["allocations"] = allocations
+    return stamped
 
 
 def check_invoice(plan: dict[str, Any], invoice: dict[str, Any], budget_cents: int) -> dict[str, Any]:
@@ -400,13 +636,33 @@ def check_invoice(plan: dict[str, Any], invoice: dict[str, Any], budget_cents: i
         return {"ok": False, "reason": "delivery_terms"}
     goods = 0
     freight_seen: dict[str, int] = {}
-    planned = {(row["supplier"], row["sku"]): row for row in plan.get("allocations") or []}
+    planned_rows = list(plan.get("allocations") or [])
+    planned = {}
+    sku_keys = {}
+    for row in planned_rows:
+        sku = canonical_sku(row.get("sku"))
+        rev = _catalog_revision(row.get("revision"))
+        key = (row.get("supplier"), sku, rev or "")
+        planned[key] = row
+        sku_keys.setdefault((row.get("supplier"), sku), []).append(key)
     invoiced = {}
     for row in invoice.get("lines") or []:
-        key = (row.get("supplier"), canonical_sku(row.get("sku")))
+        sku = canonical_sku(row.get("sku"))
+        rev = _catalog_revision(row.get("revision"))
+        supplier = row.get("supplier")
+        if rev:
+            key = (supplier, sku, rev)
+        else:
+            matches = sku_keys.get((supplier, sku))
+            if not matches or len(matches) != 1:
+                return {"ok": False, "reason": "line"}
+            key = matches[0]
         invoiced[key] = invoiced.get(key, 0) + int(row.get("quantity") or 0)
         unit = row.get("unit_cents")
         if key not in planned or unit != planned[key]["unit_cents"]:
+            return {"ok": False, "reason": "line"}
+        planned_rev = _catalog_revision(planned[key].get("revision"))
+        if rev and planned_rev and rev != planned_rev:
             return {"ok": False, "reason": "line"}
         goods += int(row["quantity"]) * int(unit)
     if invoiced != {key: row["quantity"] for key, row in planned.items()}:
@@ -473,14 +729,48 @@ def run_packet(packet: dict[str, Any]) -> dict[str, Any]:
             evidence_ok=False,
             private={"compile": compiled, "evidence": evidence},
         )
+    held_count = len(compiled.get("solver_handoff", {}).get("held_lines") or [])
+    eligible_lines = _eligible_compiled_lines(compiled)
+    question = "Confirm exact identity, quantity, revision, currency, destination, and delivery terms."
+    if held_count:
+        return _refuse(
+            "held",
+            "Name the missing revision or other held field before comparing offers.",
+            held_line_count=held_count,
+            evidence_ok=evidence_ok,
+            private={"compile": compiled, "evidence": evidence},
+        )
+    if _packet_distinct_sku_specs(packet) or _distinct_sku_specs(eligible_lines):
+        return _refuse(
+            "held",
+            "Clarify lines that share a part code but not the same specification before comparing offers.",
+            held_line_count=max(held_count, 2),
+            evidence_ok=evidence_ok,
+            private={"compile": compiled, "evidence": evidence},
+        )
+    if _buyer_ratio_mismatch(packet, compiled):
+        return _refuse(
+            "held",
+            "Name the catalog ratio for each line before comparing offers.",
+            held_line_count=max(held_count, 1),
+            evidence_ok=evidence_ok,
+            private={"compile": compiled, "evidence": evidence},
+        )
     matched = _match_offers(packet, compiled)
     solver_lines = _solver_lines(compiled)
-    held_count = len(compiled.get("solver_handoff", {}).get("held_lines") or [])
-    question = "Confirm exact identity, quantity, revision, currency, destination, and delivery terms."
     if not solver_lines:
         return _refuse(
             "held",
             "Name the missing revision or other held field before comparing offers.",
+            held_line_count=held_count,
+            rejected_offer_count=len(matched["rejected"]),
+            evidence_ok=evidence_ok,
+            private={"compile": compiled, "match": matched, "evidence": evidence},
+        )
+    if _offer_conflicts(matched["accepted"]):
+        return _refuse(
+            "held",
+            "Clarify repeated supplier rows that do not share the same price, capacity, or freight.",
             held_line_count=held_count,
             rejected_offer_count=len(matched["rejected"]),
             evidence_ok=evidence_ok,
@@ -495,11 +785,11 @@ def run_packet(packet: dict[str, Any]) -> dict[str, Any]:
             evidence_ok=evidence_ok,
             private={"compile": compiled, "match": matched, "evidence": evidence},
         )
-    # Deduplicate shipping offers by supplier+sku, keeping the matched row.
+    # Keep identical supplier rows once. Conflicting economics were held above.
     catalog = []
     seen = set()
     for row in matched["accepted"]:
-        key = (row["supplier"], row["sku"])
+        key = (row["supplier"], row["sku"], row.get("revision") or "")
         if key in seen:
             continue
         seen.add(key)
@@ -515,6 +805,7 @@ def run_packet(packet: dict[str, Any]) -> dict[str, Any]:
         )
     budget = int(packet["buyer"]["budget_cents"])
     plan = shipping.allocate(solver_lines, catalog, budget, time_limit_s=float(packet.get("time_limit_s") or 5))
+    plan = _stamp_plan_identity(plan, compiled)
     invoice_ok = None
     invoice_check = None
     if packet.get("invoice") is not None:

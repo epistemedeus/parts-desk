@@ -33,7 +33,7 @@ OFFLINE_RELEASE = HERE.parent / "offline" / "release.json"
 KIT_REPO = os.environ.get("PARTS_KIT_REPO", "https://github.com/epistemedeus/parts-desk")
 KIT_RELEASE_SHA256 = os.environ.get(
     "PARTS_KIT_RELEASE_SHA256",
-    "0802e763277aac1a444d2708b926ebfdb3f73d17ed86e7ab30c49cbd6056f59d",
+    "d166cbb9a59abac7be6d2e1572fad26c7d9dbfed01304a3bfd66e5f616c13489",
 )
 KIT_IMAGE = "https://neomorphic.io/favicon.svg"
 KIT_NANDA = (

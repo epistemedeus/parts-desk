@@ -20,7 +20,7 @@ python3 client.py run --input sample.json
 python3 client.py run --input packet.json
 ```
 
-The sample asks for two joint motors with a named V1.1 revision. Wrong suffixes, the other revision, and unmarked offers drop out. A higher unit price can still win after one freight charge per supplier.
+The sample asks for two joint motors with a named V1.1 revision. Wrong suffixes, the other revision, and unmarked offers drop out. A higher unit price can still win after one freight charge per supplier. Identical repeats of the same specification add their quantities. Two different specifications of one part code stop for a clarification before any plan. One missing revision holds the whole list. A named ratio that disagrees with the catalog record also holds. Repeated supplier rows must share the same price, capacity, and freight.
 
 The public result contains `ok`, `feasible`, `status`, counts and a question for the buyer.
 
