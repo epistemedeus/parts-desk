@@ -1,0 +1,14 @@
+{
+  "lines": [
+    {"sku": "DM-J4340P-2EC", "quantity": 2},
+    {"sku": "DM-J4340-2EC", "quantity": 2}
+  ],
+  "offers": [
+    {"supplier": "fictional-north", "sku": "DM-J4340P-2EC", "capacity": 8, "moq": 1, "unit_cents": 20000, "freight_cents": 9000},
+    {"supplier": "fictional-north", "sku": "DM-J4340-2EC", "capacity": 8, "moq": 1, "unit_cents": 20000, "freight_cents": 9000},
+    {"supplier": "fictional-east", "sku": "DM-J4340P-2EC", "capacity": 8, "moq": 1, "unit_cents": 21000, "freight_cents": 800},
+    {"supplier": "fictional-east", "sku": "DM-J4340-2EC", "capacity": 8, "moq": 1, "unit_cents": 21000, "freight_cents": 800}
+  ],
+  "budget_cents": 120000,
+  "time_limit_s": 5
+}

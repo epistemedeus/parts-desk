@@ -1,0 +1,39 @@
+{
+  "name": "Parts Desk by Neomorphic",
+  "origin": "https://parts-desk.epistemedeus.workers.dev",
+  "dated": "2026-12-26",
+  "public_allowlist": [
+    {
+      "file": "README.md",
+      "bytes": 2947,
+      "sha256": "061e77441c6b850ae29ac7aae4e1428d066a318e95f8252cb2aa1d1183bb4e39"
+    },
+    {
+      "file": "Dockerfile",
+      "bytes": 486,
+      "sha256": "dee06a8c7606f7801df43f9bbe5010442d350fb8f01fb0c8d102889876d1dec3"
+    },
+    {
+      "file": "requirements.txt",
+      "bytes": 69,
+      "sha256": "90d30411cb0dd9fae8fa106cf4da04aa05e25a8acf452b4fcc384f4491b0fadb"
+    },
+    {
+      "file": "app.py",
+      "bytes": 17437,
+      "sha256": "21b3aec9a110038cf5fd2fa6c3b5655bd4deca4e03348f0d0df2d5c5702471cd"
+    },
+    {
+      "file": "catalog.py",
+      "bytes": 8659,
+      "sha256": "8bb4faee8518306bfe3c16598c5dc5370dfdd91bd67ef3c65d7e4e9bf0b12cfd"
+    },
+    {
+      "file": "dataset.json",
+      "bytes": 20024,
+      "sha256": "fbfdf895a066ca29e836274a2a9bf289b53b6cbcbf3ba94bd307b0819b566ad6"
+    }
+  ],
+  "dataset_sha256": "fbfdf895a066ca29e836274a2a9bf289b53b6cbcbf3ba94bd307b0819b566ad6",
+  "note": "Hashes cover the public files at this revision."
+}

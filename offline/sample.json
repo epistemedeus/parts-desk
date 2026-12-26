@@ -1,0 +1,81 @@
+{
+  "schema": "parts-offer-kit.v1",
+  "note": "Fictional offers for an offline dry run. Not quotes, stock, or certificates.",
+  "buyer": {
+    "name": "fictional actuator shop",
+    "currency": "USD",
+    "destination": "TEST-DEST",
+    "delivery_terms": "DDP",
+    "budget_name": "shop-limit",
+    "budget_cents": 120000,
+    "bus": "can",
+    "gsxt_required": false,
+    "units": {"voltage": "V", "mass": "g", "torque": "N.m", "ratio": "ratio"}
+  },
+  "lines": [
+    {"sku": "DM-J4340P-2EC", "qty": 2, "joint": "J3", "revision": "V1.1", "voltage_v": 24.0, "ratio": "40:1"},
+    {"sku": "DM-J4340-2EC", "qty": 2, "joint": "J4", "revision": "V1.1", "voltage_v": 24.0, "ratio": "40:1"}
+  ],
+  "offers": [
+    {
+      "supplier": "fictional-wrong-suffix",
+      "currency": "USD",
+      "destination": "TEST-DEST",
+      "delivery_terms": "DDP",
+      "freight_cents": 50,
+      "units": {"voltage": "V", "mass": "g", "torque": "N.m", "ratio": "ratio"},
+      "lines": [
+        {"sku": "DM-J4340-2EC", "qty": 2, "joint": "J3", "revision": "V1.1", "unit_cents": 1000, "moq": 1, "capacity": 8, "voltage_v": 24.0, "bus": "can", "mass_mg": 362000},
+        {"sku": "DM-J4340P-2EC", "qty": 2, "joint": "J4", "revision": "V1.1", "unit_cents": 1000, "moq": 1, "capacity": 8, "voltage_v": 24.0, "bus": "can", "mass_mg": 375000}
+      ]
+    },
+    {
+      "supplier": "fictional-cheap-wrong-rev",
+      "currency": "USD",
+      "destination": "TEST-DEST",
+      "delivery_terms": "DDP",
+      "freight_cents": 50,
+      "units": {"voltage": "V", "mass": "g", "torque": "N.m", "ratio": "ratio"},
+      "lines": [
+        {"sku": "DM-J4340P-2EC", "qty": 2, "joint": "J3", "revision": "V1.0", "unit_cents": 1500, "moq": 1, "capacity": 8, "voltage_v": 24.0, "bus": "can", "mass_mg": 375000},
+        {"sku": "DM-J4340-2EC", "qty": 2, "joint": "J4", "revision": "V1.0", "unit_cents": 1500, "moq": 1, "capacity": 8, "voltage_v": 24.0, "bus": "can", "mass_mg": 362000}
+      ]
+    },
+    {
+      "supplier": "fictional-unmarked",
+      "currency": "USD",
+      "destination": "TEST-DEST",
+      "delivery_terms": "DDP",
+      "freight_cents": 50,
+      "units": {"voltage": "V", "mass": "g", "torque": "N.m", "ratio": "ratio"},
+      "lines": [
+        {"sku": "DM-J4340P-2EC", "qty": 2, "joint": "J3", "revision": null, "unit_cents": 1600, "moq": 1, "capacity": 8, "voltage_v": 24.0, "bus": "can", "mass_mg": 375000, "torque_mnm": 9000},
+        {"sku": "DM-J4340-2EC", "qty": 2, "joint": "J4", "revision": null, "unit_cents": 1600, "moq": 1, "capacity": 8, "voltage_v": 24.0, "bus": "can", "mass_mg": 362000, "torque_mnm": 9000}
+      ]
+    },
+    {
+      "supplier": "fictional-north",
+      "currency": "USD",
+      "destination": "TEST-DEST",
+      "delivery_terms": "DDP",
+      "freight_cents": 9000,
+      "units": {"voltage": "V", "mass": "g", "torque": "N.m", "ratio": "ratio"},
+      "lines": [
+        {"sku": "DM-J4340P-2EC", "qty": 2, "joint": "J3", "revision": "V1.1", "unit_cents": 20000, "moq": 1, "capacity": 8, "voltage_v": 24.0, "bus": "can", "mass_mg": 375000},
+        {"sku": "DM-J4340-2EC", "qty": 2, "joint": "J4", "revision": "V1.1", "unit_cents": 20000, "moq": 1, "capacity": 8, "voltage_v": 24.0, "bus": "can", "mass_mg": 362000}
+      ]
+    },
+    {
+      "supplier": "fictional-east",
+      "currency": "USD",
+      "destination": "TEST-DEST",
+      "delivery_terms": "DDP",
+      "freight_cents": 800,
+      "units": {"voltage": "V", "mass": "g", "torque": "N.m", "ratio": "ratio"},
+      "lines": [
+        {"sku": "DM-J4340P-2EC", "qty": 2, "joint": "J3", "revision": "V1.1", "unit_cents": 21000, "moq": 1, "capacity": 8, "voltage_v": 24.0, "bus": "can", "mass_mg": 375000},
+        {"sku": "DM-J4340-2EC", "qty": 2, "joint": "J4", "revision": "V1.1", "unit_cents": 21000, "moq": 1, "capacity": 8, "voltage_v": 24.0, "bus": "can", "mass_mg": 362000}
+      ]
+    }
+  ]
+}

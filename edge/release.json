@@ -1,0 +1,25 @@
+{
+  "name": "Parts Desk by Neomorphic",
+  "dated": "2026-12-26",
+  "runtime": "cloudflare-workers-es-module",
+  "dataset_sha256": "fbfdf895a066ca29e836274a2a9bf289b53b6cbcbf3ba94bd307b0819b566ad6",
+  "entry": "worker.js",
+  "public_files": [
+    {
+      "file": "worker.js",
+      "bytes": 72763,
+      "sha256": "709856a8c9b74cca883e266712cf9b774fab6dda1777bcb85f7deaf481aa934a"
+    },
+    {
+      "file": "dataset.json",
+      "bytes": 20024,
+      "sha256": "fbfdf895a066ca29e836274a2a9bf289b53b6cbcbf3ba94bd307b0819b566ad6"
+    },
+    {
+      "file": "README.md",
+      "bytes": 5105,
+      "sha256": "c9d402a620fee734fc53767a0f539f1e3b98b2cd8cd0ef5b3e8b37076fd86f39"
+    }
+  ],
+  "note": "Hashes cover the public Worker files. Deploy worker.js as a single module. No secret is required."
+}

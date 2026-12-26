@@ -1,0 +1,66 @@
+{
+  "files": [
+    {
+      "bytes": 3461,
+      "file": "README.md",
+      "sha256": "b6e9cf415fd9b2340ca5672bc0ffaf66bca6fbb4e4996cbd16d05cf9fdc84b80"
+    },
+    {
+      "bytes": 688,
+      "file": "allocate.sample.json",
+      "sha256": "39cf86ab662669a9fe81cd1573e8916152c2454af06559912b0d3b7b929e4423"
+    },
+    {
+      "bytes": 28105,
+      "file": "client.py",
+      "sha256": "6c86ddec2ac971b4e0a446a5196b8eed80cf20f86a0c12acd4b9944e061d4c33"
+    },
+    {
+      "bytes": 65057,
+      "file": "hardware_compiler.py",
+      "sha256": "915c72484f88d914f24a18afa928dadcc6cb61888ad897a42f731ac9729a3f97"
+    },
+    {
+      "bytes": 47585,
+      "file": "intent_clear.py",
+      "sha256": "debd63ad03e2726d230d963daded3a3a8644b1dbb99f7e8f25267a4d946fce0a"
+    },
+    {
+      "bytes": 33849,
+      "file": "metrology_seal.py",
+      "sha256": "5aed08e0f2ab991c64395709424895165aa3795b742c690d05c82d32c04c00c2"
+    },
+    {
+      "bytes": 3897,
+      "file": "oracle.py",
+      "sha256": "7662c1736ed4736c52d32b99e1380806b395783a47926cd0618d96de8a96c21c"
+    },
+    {
+      "bytes": 40,
+      "file": "requirements.txt",
+      "sha256": "238d0a652a51efae94cb65faa013844eff21492a191d5bfca934bd68b377787e"
+    },
+    {
+      "bytes": 3886,
+      "file": "sample.json",
+      "sha256": "86b5a0a115f23d77744faf01da5cadee3a2b5644a7d386b768e168a162997444"
+    },
+    {
+      "bytes": 1722,
+      "file": "schema.json",
+      "sha256": "99d68fa88b0dd9b591647a7b1e0ec6338c24a5cb9e495e63431162e637028274"
+    },
+    {
+      "bytes": 17362,
+      "file": "shipping.py",
+      "sha256": "2536b94d2a83b95c2fef6f0e047dfaf5831955f1c5773c3b39ff45823e78231f"
+    },
+    {
+      "bytes": 30327,
+      "file": "tests.py",
+      "sha256": "bfa694e45dd81500513c05700411eb42b1ba18e0f159d310d695549fd8cbfdd3"
+    }
+  ],
+  "note": "Allowlist for the offline kit. Hashes cover exact file bytes.",
+  "schema": "parts-offer-kit.release.v1"
+}

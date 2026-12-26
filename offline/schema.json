@@ -1,0 +1,72 @@
+{
+  "schema": "parts-offer-kit.v1",
+  "packet": {
+    "buyer": {
+      "name": "string",
+      "currency": "ISO-4217",
+      "destination": "string",
+      "delivery_terms": "string",
+      "budget_name": "string",
+      "budget_cents": "integer",
+      "bus": "string",
+      "units": {
+        "voltage": "V",
+        "mass": "g",
+        "torque": "N.m",
+        "ratio": "ratio"
+      }
+    },
+    "lines": [
+      {
+        "sku": "string",
+        "qty": "integer",
+        "joint": "string optional",
+        "revision": "string or null",
+        "voltage_v": "number optional",
+        "ratio": "string optional"
+      }
+    ],
+    "offers": [
+      {
+        "supplier": "local fictional id",
+        "currency": "ISO-4217",
+        "destination": "string",
+        "delivery_terms": "string",
+        "freight_cents": "integer",
+        "units": "same as buyer units",
+        "lines": [
+          {
+            "sku": "string",
+            "qty": "integer optional",
+            "joint": "string optional",
+            "revision": "string or null",
+            "unit_cents": "integer",
+            "moq": "integer",
+            "capacity": "integer",
+            "voltage_v": "number optional",
+            "bus": "string optional"
+          }
+        ]
+      }
+    ],
+    "invoice": "optional local book-keeping object",
+    "envelope": "optional signed evidence envelope",
+    "trusted_keys": "optional caller-pinned public keys"
+  },
+  "public_result": [
+    "ok",
+    "schema",
+    "status",
+    "feasible",
+    "optimal",
+    "supplier_count",
+    "line_count",
+    "within_budget",
+    "held_line_count",
+    "rejected_offer_count",
+    "evidence_ok",
+    "invoice_ok",
+    "question",
+    "limits"
+  ]
+}
