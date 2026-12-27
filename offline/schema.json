@@ -9,6 +9,8 @@
       "budget_name": "string",
       "budget_cents": "integer",
       "bus": "string",
+      "gsxt_required": "boolean optional",
+      "gsxt_confirmations": "optional buyer-held list of supplier-scoped GSXT confirmations with exact company_id",
       "units": {
         "voltage": "V",
         "mass": "g",
@@ -29,6 +31,9 @@
     "offers": [
       {
         "supplier": "local fictional id",
+        "company_id": "optional exact company identifier",
+        "gsxt_verified": "optional raw offer assertion, not a buyer decision",
+        "gsxt_evidence": "optional raw offer note, not a buyer decision",
         "currency": "ISO-4217",
         "destination": "string",
         "delivery_terms": "string",
@@ -40,6 +45,8 @@
             "qty": "integer optional",
             "joint": "string optional",
             "revision": "string or null",
+            "company_id": "optional exact company identifier, identical on every line when the offer has none",
+            "gsxt_verified": "optional raw line assertion, not a buyer decision",
             "unit_cents": "integer",
             "moq": "integer",
             "capacity": "integer",

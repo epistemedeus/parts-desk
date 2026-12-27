@@ -72,6 +72,7 @@ def _limits() -> list[str]:
         "Catalog labels are not a physical lot test.",
         "A local signature is not factory or registry verification.",
         "Fictional offers in the sample are not quotes.",
+        "An organization-code note, vendor assertion, or signature is not a GSXT check.",
     ]
 
 
@@ -367,6 +368,10 @@ def _validate_packet(packet: dict[str, Any]) -> str | None:
         return "Supply at least one parts-list line with SKU and quantity."
     if not isinstance(packet.get("offers"), list) or len(packet["offers"]) < 1:
         return "Supply fictional or local offers to compare."
+    if "gsxt_required" in buyer and not isinstance(buyer.get("gsxt_required"), bool):
+        return "Name whether a GSXT check is required as true or false."
+    if "gsxt_confirmations" in buyer and not isinstance(buyer.get("gsxt_confirmations"), list):
+        return "Supply buyer GSXT confirmations as a list."
     return None
 
 
@@ -420,7 +425,7 @@ def _buyer_record(packet: dict[str, Any], compiled_line: dict[str, Any]) -> dict
         "mass_mg": max(mass, 1),
         "bus": bus,
         "quantity": qty,
-        "gsxt_required": bool(buyer.get("gsxt_required", False)),
+        "gsxt_required": buyer["gsxt_required"] if "gsxt_required" in buyer else False,
         "ddp_target_cents": int(buyer["budget_cents"]),
         "currency": buyer["currency"],
         "destination": buyer["destination"],
@@ -464,7 +469,7 @@ def _offer_record(
         "bus": bus,
         "moq": line.get("moq", 1),
         "capacity": line.get("capacity"),
-        "gsxt_verified": line.get("gsxt_verified", offer.get("gsxt_verified", "unknown")),
+        "gsxt_verified": _raw_gsxt_verified(line, offer),
         "unit_cents": line.get("unit_cents"),
         "freight_cents": offer.get("freight_cents"),
         "currency": offer.get("currency"),
@@ -472,11 +477,164 @@ def _offer_record(
         "catalog_revision": rev,
         **WINDOW,
     }
-    if line.get("gsxt_evidence") or offer.get("gsxt_evidence"):
-        rec["gsxt_evidence"] = line.get("gsxt_evidence") or offer.get("gsxt_evidence")
-        rec["gsxt_verified"] = True
+    evidence = _raw_gsxt_evidence(line, offer)
+    if evidence is not None:
+        rec["gsxt_evidence"] = evidence
     if rec["catalog_revision"] is None:
         rec.pop("catalog_revision")
+    return rec
+
+
+def _raw_gsxt_verified(line: dict[str, Any], offer: dict[str, Any]) -> Any:
+    line_present = "gsxt_verified" in line
+    offer_present = "gsxt_verified" in offer
+    line_value = line.get("gsxt_verified") if line_present else None
+    offer_value = offer.get("gsxt_verified") if offer_present else None
+    if line_value is False or offer_value is False:
+        return False
+    if line_present:
+        return line_value
+    if offer_present:
+        return offer_value
+    return "unknown"
+
+
+def _raw_gsxt_evidence(line: dict[str, Any], offer: dict[str, Any]) -> Any:
+    if "gsxt_evidence" in line:
+        return line.get("gsxt_evidence")
+    if "gsxt_evidence" in offer:
+        return offer.get("gsxt_evidence")
+    return None
+
+
+def _exact_token(value: Any) -> str | None:
+    if not isinstance(value, str) or not value or value != value.strip():
+        return None
+    return value
+
+
+def _company_id(record: dict[str, Any] | None) -> str | None:
+    if not isinstance(record, dict) or "company_id" not in record:
+        return None
+    return _exact_token(record.get("company_id"))
+
+
+def _ordinary_unknown_flag(value: Any) -> bool:
+    return value == "unknown"
+
+
+def _vendor_flag_blocked(record: dict[str, Any] | None) -> bool:
+    if not isinstance(record, dict) or "gsxt_verified" not in record:
+        return False
+    value = record.get("gsxt_verified")
+    if value is False:
+        return True
+    if value is True or _ordinary_unknown_flag(value):
+        return False
+    return True
+
+
+def _vendor_gsxt_blocked(line: dict[str, Any], offer: dict[str, Any]) -> bool:
+    return _vendor_flag_blocked(line) or _vendor_flag_blocked(offer)
+
+
+def _offer_company_identity(offer: dict[str, Any]) -> str | None:
+    offer_has = "company_id" in offer
+    offer_id = _company_id(offer) if offer_has else None
+    if offer_has and offer_id is None:
+        return None
+    line_ids: list[str] = []
+    lines = offer.get("lines") or []
+    saw_line = False
+    missing_line_id = False
+    for row in lines:
+        if not isinstance(row, dict):
+            return None
+        saw_line = True
+        if "company_id" not in row:
+            missing_line_id = True
+            continue
+        line_id = _company_id(row)
+        if line_id is None:
+            return None
+        line_ids.append(line_id)
+    if offer_id is not None:
+        if any(line_id != offer_id for line_id in line_ids):
+            return None
+        return offer_id
+    if not saw_line or missing_line_id or not line_ids:
+        return None
+    if len(set(line_ids)) != 1:
+        return None
+    return line_ids[0]
+
+
+def _supplier_company_identity(packet: dict[str, Any], supplier: str) -> str | None:
+    identities: list[str | None] = []
+    for offer in packet.get("offers") or []:
+        if not isinstance(offer, dict):
+            continue
+        if _need_text(offer.get("supplier")) != supplier:
+            continue
+        identities.append(_offer_company_identity(offer))
+    if not identities or any(item is None for item in identities):
+        return None
+    unique = set(identities)
+    if len(unique) != 1:
+        return None
+    return identities[0]
+
+
+def _buyer_gsxt_confirmation(
+    packet: dict[str, Any],
+    supplier: str,
+    offer: dict[str, Any],
+    line: dict[str, Any],
+) -> dict[str, Any] | None:
+    rows = packet["buyer"].get("gsxt_confirmations")
+    if not isinstance(rows, list):
+        return None
+    matched = [row for row in rows if isinstance(row, dict) and row.get("supplier") == supplier]
+    if len(matched) != 1:
+        return None
+    row = matched[0]
+    if row.get("gsxt_verified") is not True:
+        return None
+    evidence = _exact_token(row.get("gsxt_evidence"))
+    buyer_company = _company_id(row)
+    offer_company = _offer_company_identity(offer)
+    supplier_company = _supplier_company_identity(packet, supplier)
+    if evidence is None or buyer_company is None or offer_company is None or supplier_company is None:
+        return None
+    if buyer_company != offer_company or buyer_company != supplier_company:
+        return None
+    if isinstance(line, dict) and "company_id" in line and _company_id(line) != buyer_company:
+        return None
+    return {"gsxt_verified": True, "gsxt_evidence": evidence, "company_id": buyer_company}
+
+
+def _apply_buyer_gsxt(
+    packet: dict[str, Any],
+    supplier: str,
+    offer: dict[str, Any],
+    line: dict[str, Any],
+    offer_rec: dict[str, Any],
+) -> dict[str, Any]:
+    required = packet["buyer"]["gsxt_required"] if "gsxt_required" in packet["buyer"] else False
+    rec = dict(offer_rec)
+    if required is not True:
+        return rec
+    blocked = _vendor_gsxt_blocked(line, offer) or _supplier_company_identity(packet, supplier) is None
+    confirmation = None if blocked else _buyer_gsxt_confirmation(packet, supplier, offer, line)
+    if confirmation is None:
+        if _raw_gsxt_verified(line, offer) is False:
+            rec["gsxt_verified"] = False
+        else:
+            rec["gsxt_verified"] = "unknown"
+            rec.pop("gsxt_evidence", None)
+        return rec
+    rec["gsxt_verified"] = True
+    rec["gsxt_evidence"] = confirmation["gsxt_evidence"]
     return rec
 
 
@@ -541,6 +699,7 @@ def _match_offers(packet: dict[str, Any], compiled: dict[str, Any]) -> dict[str,
             if buyer_rec is None or offer_rec is None:
                 rejected.append({"offer": offer_i, "line": line_i, "reason": "need_evidence"})
                 continue
+            offer_rec = _apply_buyer_gsxt(packet, supplier, offer, line, offer_rec)
             # Pairwise matcher assumes one supplier fills the line. A split offer
             # with capacity below demand can still be eligible if MOQ fits.
             demand = int(buyer_rec["quantity"])

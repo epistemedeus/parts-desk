@@ -24,6 +24,28 @@ The sample asks for two joint motors with a named V1.1 revision. Wrong suffixes,
 
 The public result contains `ok`, `feasible`, `status`, counts and a question for the buyer.
 
+## GSXT check
+
+`buyer.gsxt_required` is a boolean. When it is false, the sample comparison is unchanged.
+
+When it is true, a supplier row cannot grant itself a pass. An old note, an organization-code lookup, a vendor `gsxt_verified` flag, or a signature is not a GSXT check. Keep those offer assertions on the offer. Put the buyer-held confirmation on the buyer:
+
+```
+"gsxt_required": true,
+"gsxt_confirmations": [
+  {
+    "supplier": "fictional-east",
+    "company_id": "FICT-CO-EAST",
+    "gsxt_verified": true,
+    "gsxt_evidence": "buyer-held fictional GSXT note"
+  }
+]
+```
+
+The confirmation must name exactly that supplier, use boolean `true`, carry separate nonempty evidence, and name an exact non-blank `company_id`. The offer identity must carry the same identifier, either on the offer or identical on every line. A missing company id, a partial or different company id, a confirmation for another supplier, a string flag, or an explicit buyer rejection does not pass. An explicit `false` or a malformed flag on the line or offer stays excluded. An absent or ordinary unknown vendor flag may sit beside an exact buyer confirmation. Direct `intent_clear.py compare` still matches a typed true flag plus separate evidence on caller-supplied records.
+
+The kit does not call a registry and does not treat a local signature as a company check.
+
 Write the local plan only when you ask for it:
 
 ```

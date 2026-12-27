@@ -1003,6 +1003,251 @@ class KitTests(unittest.TestCase):
         gold = client.run_packet(load_sample())
         self.assertEqual(gold["private"]["plan"]["allocations"][0]["ratio"], "40:1")
 
+    def _gsxt_packet(self, **buyer_extra):
+        packet = load_sample()
+        packet["buyer"]["gsxt_required"] = True
+        packet["buyer"].update(buyer_extra)
+        return packet
+
+    def _mark_offers(self, packet, verified, evidence):
+        for offer in packet["offers"]:
+            offer["gsxt_verified"] = verified
+            offer["gsxt_evidence"] = evidence
+        return packet
+
+    def _confirm(self, supplier, company_id=None, evidence="buyer-held fictional GSXT note"):
+        row = {
+            "supplier": supplier,
+            "gsxt_verified": True,
+            "gsxt_evidence": evidence,
+            "company_id": company_id or ("FICT-CO-" + supplier.rsplit("-", 1)[-1].upper()),
+        }
+        return row
+
+    def _bind_companies(self, packet):
+        for offer in packet["offers"]:
+            offer["company_id"] = "FICT-CO-" + str(offer["supplier"]).rsplit("-", 1)[-1].upper()
+        return packet
+
+    def _ready_gsxt(self, packet, verified="unknown", evidence="organization code only"):
+        self._mark_offers(packet, verified, evidence)
+        return self._bind_companies(packet)
+
+    def _cli_run(self, packet):
+        env = self._cli_env()
+        with tempfile.TemporaryDirectory(prefix="kit-gsxt-") as tmp:
+            path = Path(tmp) / "packet.json"
+            private = Path(tmp) / "plan.private.json"
+            path.write_text(json.dumps(packet), encoding="utf-8")
+            proc = subprocess.run(
+                [PY, "-B", "client.py", "run", "--input", str(path), "--private-out", str(private)],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                env=env,
+                check=False,
+            )
+            body = json.loads(proc.stdout) if proc.stdout.strip() else {}
+            priv = json.loads(private.read_text(encoding="utf-8")) if private.exists() else {}
+            return proc, body, priv
+
+    def test_gsxt_table_cli_gold_negative_recovery(self):
+        cases = []
+
+        blocked = self._mark_offers(self._gsxt_packet(), False, "old note")
+        cases.append(("false_plus_old_note", blocked, False, None, None))
+
+        unknown = self._mark_offers(self._gsxt_packet(), "unknown", "organization code only")
+        cases.append(("unknown_plus_org_code", unknown, False, None, None))
+
+        self_claim = self._mark_offers(self._gsxt_packet(), True, "supplier self claim")
+        cases.append(("supplier_self_claim", self_claim, False, None, None))
+
+        conflict = self._mark_offers(self._gsxt_packet(), False, "old note")
+        conflict["buyer"]["gsxt_confirmations"] = [
+            {
+                "supplier": "fictional-east",
+                "gsxt_verified": True,
+                "gsxt_evidence": "buyer-held fictional GSXT note",
+            }
+        ]
+        cases.append(("false_plus_note_without_company", conflict, False, None, None))
+
+        recovered = self._ready_gsxt(self._gsxt_packet(), "unknown", "organization code only")
+        recovered["buyer"]["gsxt_confirmations"] = [self._confirm("fictional-east")]
+        cases.append(("buyer_confirm_east", recovered, True, 84800, ["fictional-east"]))
+
+        absent = self._gsxt_packet()
+        self._bind_companies(absent)
+        absent["buyer"]["gsxt_confirmations"] = [self._confirm("fictional-east")]
+        cases.append(("absent_flag_exact_confirm", absent, True, 84800, ["fictional-east"]))
+
+        north = self._ready_gsxt(self._gsxt_packet(), "unknown", "organization code only")
+        north["buyer"]["gsxt_confirmations"] = [self._confirm("fictional-north")]
+        cases.append(("alternative_north", north, True, 89000, ["fictional-north"]))
+
+        unrelated = self._ready_gsxt(self._gsxt_packet())
+        unrelated["buyer"]["gsxt_confirmations"] = [self._confirm("fictional-unrelated")]
+        cases.append(("unrelated_approval", unrelated, False, None, None))
+
+        missing_company = self._ready_gsxt(self._gsxt_packet())
+        missing_company["buyer"]["gsxt_confirmations"] = [
+            {
+                "supplier": "fictional-east",
+                "gsxt_verified": True,
+                "gsxt_evidence": "buyer-held fictional GSXT note",
+            }
+        ]
+        cases.append(("confirm_without_company", missing_company, False, None, None))
+
+        cross = self._ready_gsxt(self._gsxt_packet())
+        cross["buyer"]["gsxt_confirmations"] = [self._confirm("fictional-east", "FICT-CO-NORTH")]
+        cases.append(("cross_company", cross, False, None, None))
+
+        partial = copy.deepcopy(cross)
+        partial["buyer"]["gsxt_confirmations"] = [self._confirm("fictional-east", "FICT-CO")]
+        cases.append(("partial_company", partial, False, None, None))
+
+        exact = self._ready_gsxt(self._gsxt_packet())
+        exact["buyer"]["gsxt_confirmations"] = [self._confirm("fictional-east", "FICT-CO-EAST")]
+        cases.append(("exact_company", exact, True, 84800, ["fictional-east"]))
+
+        line_ids = self._gsxt_packet()
+        self._mark_offers(line_ids, "unknown", "organization code only")
+        for offer in line_ids["offers"]:
+            cid = "FICT-CO-" + str(offer["supplier"]).rsplit("-", 1)[-1].upper()
+            for line in offer["lines"]:
+                line["company_id"] = cid
+        line_ids["buyer"]["gsxt_confirmations"] = [self._confirm("fictional-east")]
+        cases.append(("identical_line_company", line_ids, True, 84800, ["fictional-east"]))
+
+        partial_lines = copy.deepcopy(line_ids)
+        east_partial = next(offer for offer in partial_lines["offers"] if offer["supplier"] == "fictional-east")
+        east_partial["lines"][0].pop("company_id", None)
+        cases.append(("partial_line_binding", partial_lines, False, None, None))
+
+        split_ids = self._ready_gsxt(self._gsxt_packet())
+        east_split = next(offer for offer in split_ids["offers"] if offer["supplier"] == "fictional-east")
+        east_split["lines"][1]["company_id"] = "FICT-CO-OTHER"
+        split_ids["buyer"]["gsxt_confirmations"] = [self._confirm("fictional-east")]
+        cases.append(("different_line_company", split_ids, False, None, None))
+
+        still_false = self._ready_gsxt(self._gsxt_packet(), False, "old note")
+        still_false["buyer"]["gsxt_confirmations"] = [self._confirm("fictional-east")]
+        cases.append(("false_not_overridden", still_false, False, None, None))
+
+        malformed_flag = self._ready_gsxt(self._gsxt_packet(), "true", "old note")
+        malformed_flag["buyer"]["gsxt_confirmations"] = [self._confirm("fictional-east")]
+        cases.append(("malformed_vendor_flag", malformed_flag, False, None, None))
+
+        dup_confirm = self._ready_gsxt(self._gsxt_packet())
+        dup_confirm["buyer"]["gsxt_confirmations"] = [
+            self._confirm("fictional-east"),
+            self._confirm("fictional-east"),
+        ]
+        cases.append(("duplicate_confirmation", dup_confirm, False, None, None))
+
+        line_false = self._gsxt_packet()
+        for offer in line_false["offers"]:
+            offer["gsxt_verified"] = True
+            offer["gsxt_evidence"] = "offer note"
+            for line in offer["lines"]:
+                line["gsxt_verified"] = False
+        cases.append(("line_false_wins", line_false, False, None, None))
+
+        offer_false = self._gsxt_packet()
+        for offer in offer_false["offers"]:
+            offer["gsxt_verified"] = False
+            for line in offer["lines"]:
+                line["gsxt_verified"] = True
+                line["gsxt_evidence"] = "line note"
+        cases.append(("offer_false_wins", offer_false, False, None, None))
+
+        rejected = self._mark_offers(self._gsxt_packet(), False, "old note")
+        rejected["buyer"]["gsxt_confirmations"] = [
+            {"supplier": "fictional-east", "gsxt_verified": False, "gsxt_evidence": "buyer-held fictional GSXT note"}
+        ]
+        cases.append(("explicit_buyer_rejection", rejected, False, None, None))
+
+        loose = self._mark_offers(self._gsxt_packet(), False, "old note")
+        loose["buyer"]["gsxt_confirmations"] = [
+            {"supplier": "fictional-east", "gsxt_verified": "true", "gsxt_evidence": "buyer-held fictional GSXT note"}
+        ]
+        cases.append(("loose_string_flag", loose, False, None, None))
+
+        missing_evidence = self._mark_offers(self._gsxt_packet(), False, "old note")
+        missing_evidence["buyer"]["gsxt_confirmations"] = [
+            {"supplier": "fictional-east", "gsxt_verified": True}
+        ]
+        cases.append(("true_without_evidence", missing_evidence, False, None, None))
+
+        swapped = copy.deepcopy(recovered)
+        swapped["offers"] = list(reversed(swapped["offers"]))
+        swapped["buyer"]["gsxt_confirmations"] = list(reversed(swapped["buyer"]["gsxt_confirmations"]))
+        cases.append(("order_swap", swapped, True, 84800, ["fictional-east"]))
+
+        dup = copy.deepcopy(recovered)
+        east = next(offer for offer in dup["offers"] if offer["supplier"] == "fictional-east")
+        east["lines"].append(copy.deepcopy(east["lines"][0]))
+        cases.append(("identical_duplicate_line", dup, True, 84800, ["fictional-east"]))
+
+        for name, packet, expect_ok, cost, suppliers in cases:
+            with self.subTest(name=name):
+                proc, body, priv = self._cli_run(packet)
+                self._assert_public_clean(proc.stdout + proc.stderr)
+                self.assertNotIn("old note", proc.stdout)
+                self.assertNotIn("organization code only", proc.stdout)
+                self.assertNotIn("buyer-held", proc.stdout)
+                self.assertNotIn("FICT-CO", proc.stdout)
+                if expect_ok:
+                    self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+                    self.assertTrue(body["ok"], body)
+                    self.assertEqual(priv["plan"]["cost_cents"], cost)
+                    self.assertEqual(priv["plan"]["suppliers_used"], suppliers)
+                    if suppliers == ["fictional-east"]:
+                        self.assertEqual(priv["plan"]["freight_cents"], 800)
+                    if suppliers == ["fictional-north"]:
+                        self.assertEqual(priv["plan"]["freight_cents"], 9000)
+                else:
+                    self.assertEqual(proc.returncode, 2)
+                    self.assertFalse(body.get("ok"))
+                    self.assertFalse(body.get("feasible"))
+                    self.assertIn(body.get("status"), {"no_compatible_offer", "refused"})
+
+        malformed = load_sample()
+        malformed["buyer"]["gsxt_required"] = "false"
+        proc, body, _priv = self._cli_run(malformed)
+        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(body["status"], "refused")
+        self._assert_public_clean(proc.stdout + proc.stderr)
+
+        gold = client.run_packet(load_sample())
+        self.assertEqual(gold["private"]["plan"]["cost_cents"], 84800)
+        self.assertEqual(gold["private"]["plan"]["suppliers_used"], ["fictional-east"])
+
+        buyer, supplier = ic.gold_c044()
+        ic.set_clock(ic._fixture_clock())
+        typed = ic.handle("compare", {"buyer_record": buyer, "supplier_record": supplier})
+        self.assertEqual(typed["outcome"], "match")
+        denied = dict(supplier)
+        denied["gsxt_verified"] = False
+        denied["gsxt_evidence"] = "old note"
+        raw = ic.handle("compare", {"buyer_record": buyer, "supplier_record": denied})
+        self.assertEqual(raw["outcome"], "mismatch")
+
+        repo = ROOT.parent
+        worked = subprocess.run(
+            [PY, "-B", "worked_example.py"],
+            cwd=repo,
+            capture_output=True,
+            text=True,
+            env=self._cli_env(),
+            check=False,
+        )
+        self.assertEqual(worked.returncode, 0, worked.stderr + worked.stdout)
+        self.assertIn("before_missing_revision_cost_cents 77500", worked.stdout)
+        self.assertIn("after_recovered_revision_cost_cents 72400", worked.stdout)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
