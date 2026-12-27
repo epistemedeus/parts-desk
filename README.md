@@ -11,6 +11,8 @@ Check which motor a robot design calls for, ask the supplier the right question 
 | ST-3215-C046 | One data sheet prints 1:191 on its cover and 1/147 in the gear table. Ask for a photo of the gear label. |
 | OpenArm 2.0 | Keep J3 `DM-J4340P-2EC` and J4 `DM-J4340-2EC` on separate lines. Ask which revision the seller will ship. |
 
+Anyone can run the [offline quote check](integrations/qwenpaw/README.md) without an account.
+
 Each response includes sources and a supplier question in English and Chinese. Start with a public part code.
 
 ```sh

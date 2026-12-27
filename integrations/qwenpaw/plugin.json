@@ -1,0 +1,25 @@
+{
+  "id": "parts-quote-check",
+  "name": {
+    "en-US": "Parts quote check",
+    "zh-CN": "零件报价核对"
+  },
+  "version": "1.0.1",
+  "type": "tool",
+  "description": {
+    "en-US": "Check a public SO101 or OpenArm 2.0 label or quote line. Returns the next decision and one supplier question in English and Chinese.",
+    "zh-CN": "核对 SO101 或 OpenArm 2.0 的公开型号或报价行，返回下一步决定和一条中英文供应商问句。"
+  },
+  "author": "Parts Desk",
+  "entry": {
+    "backend": "main.py"
+  },
+  "dependencies": [],
+  "qwenpaw_version": {
+    "min": "2.3.1"
+  },
+  "sdk": {
+    "version": "1.0.0",
+    "capabilities": ["tools"]
+  }
+}
