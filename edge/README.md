@@ -67,13 +67,20 @@ Buyer questions in English and Chinese are on each catalog response. Prices and 
 
 ## Deploy on Cloudflare Workers Free
 
-The runtime file is `worker.js`. It is one ES module with the public dataset already inside. It needs no API token, no KV, and no other Cloudflare product.
+The runtime file is `worker.js`. It is one ES module with the public dataset already inside. Public reads need no API token and no KV. An optional Workers Analytics Engine binding records closed request counts. If the binding is omitted, the Worker still serves the same responses.
 
 1. Create a Worker in the Cloudflare dashboard.
 2. Open Edit code.
 3. Replace the default module with the contents of `worker.js`.
 4. Save and deploy.
 5. Open the new Worker origin and confirm the two catalog calls.
+6. Optional: add Analytics Engine binding `PARTS_EVENTS` for dataset `parts_desk_requests_v1`.
+
+```
+[[analytics_engine_datasets]]
+binding = "PARTS_EVENTS"
+dataset = "parts_desk_requests_v1"
+```
 
 The Worker builds its public links from the incoming `https://*.workers.dev` request. It does not copy other Host values into those links.
 
@@ -93,6 +100,43 @@ WORKERD_BIN="$(command -v workerd)" python3 tests.py
 
 `generate.py` uses the original `catalog.py` functions to precompute the public records, then writes `worker.js`. `tests.py` starts the published `workerd` runtime locally. It does not upload the Worker or call Cloudflare.
 
-`GET /v1/usage` reports in-memory lookup counts for the current isolate. Those counts reset when the isolate restarts. They are not durable metrics, independent users, or revenue.
+`GET /v1/usage` reports in-memory lookup counts for the current isolate. Those counts reset when the isolate restarts. They are not durable metrics, independent users, or revenue. Kit and price-list reads stay off that isolate counter.
+
+When `PARTS_EVENTS` is bound, each successful public catalog, part, kit, or price-list completion writes one Analytics Engine point. HEAD, OPTIONS, metadata views, health-style probes, failed inputs, unknown parts, and error responses write nothing. Internal QA stays in its own traffic column and is not counted as external. `/v1/usage` still excludes QA and still counts only completed catalog or part lookups.
+
+| Column | Closed values |
+| --- | --- |
+| `index1` | `parts-desk` |
+| `blob1` | `get`, `a2a`, `mcp` |
+| `blob2` | `catalog`, `part`, `kit`, `offers` |
+| `blob3` | `so101`, `openarm`, `none` |
+| `blob4` | `qa`, `unattributed` |
+| `double1` | `1` |
+
+```
+SELECT
+  blob1 AS transport,
+  blob2 AS outcome,
+  blob3 AS catalog_group,
+  blob4 AS traffic,
+  SUM(_sample_interval) AS requests
+FROM parts_desk_requests_v1
+WHERE timestamp >= NOW() - INTERVAL '7' DAY
+GROUP BY transport, outcome, catalog_group, traffic
+ORDER BY requests DESC
+```
+
+```
+SELECT
+  blob2 AS outcome,
+  SUM(_sample_interval) AS requests
+FROM parts_desk_requests_v1
+WHERE timestamp >= NOW() - INTERVAL '7' DAY
+  AND blob4 = 'unattributed'
+  AND blob2 IN ('kit', 'offers')
+GROUP BY outcome
+```
+
+Use `SUM(_sample_interval)` for counts. Use `SUM(_sample_interval * double1)` when weighting the recorded event value.
 
 Dated 2026-12-26.

@@ -76,6 +76,41 @@ function count(mode, result, request) {
   COUNTS[mode] = (COUNTS[mode] || 0) + 1;
 }
 
+function classifySuccess(result) {
+  if (!result || result.ok !== true) return null;
+  if (Array.isArray(result.offers) && result.quote_requests) return {outcome: "offers", group: "none"};
+  if (result.skill === "Get the parts kit" && result.selector && result.selector.operation === "kit") {
+    return {outcome: "kit", group: "none"};
+  }
+  const group = result.catalog;
+  if (group !== "so101" && group !== "openarm") return null;
+  if (typeof result.part_id === "string" || typeof result.sku === "string") return {outcome: "part", group};
+  if (Array.isArray(result.parts)) return {outcome: "catalog", group};
+  return null;
+}
+
+function recordSuccess(env, request, transport, result, gate) {
+  if (!gate || gate.wrote) return;
+  if (transport !== "get" && transport !== "a2a" && transport !== "mcp") return;
+  const classified = classifySuccess(result);
+  if (!classified) return;
+  const traffic = isInternal(request) ? "qa" : "unattributed";
+  if (classified.outcome !== "catalog" && classified.outcome !== "part" && classified.outcome !== "kit" && classified.outcome !== "offers") return;
+  if (classified.group !== "so101" && classified.group !== "openarm" && classified.group !== "none") return;
+  try {
+    const binding = env && env.PARTS_EVENTS;
+    if (!binding || typeof binding.writeDataPoint !== "function") return;
+    gate.wrote = true;
+    binding.writeDataPoint({
+      indexes: ["parts-desk"],
+      blobs: [transport, classified.outcome, classified.group, traffic],
+      doubles: [1]
+    });
+  } catch (err) {
+    gate.wrote = true;
+  }
+}
+
 function resolveId(value) {
   if (typeof value !== "string") return null;
   const raw = value.trim();
@@ -327,7 +362,7 @@ async function readBody(request) {
   return {text: new TextDecoder().decode(buf)};
 }
 
-async function handleA2A(request, url, origin) {
+async function handleA2A(request, url, origin, env, gate) {
   if (request.method !== "POST") return jsonResponse({ok:false, error:"method_not_allowed", reason:"POST a JSON-RPC body to /a2a."}, 405);
   const version = a2aVersion(request, url);
   const body = await readBody(request);
@@ -371,6 +406,7 @@ async function handleA2A(request, url, origin) {
   }
   const result = handlePayload(payloadFromMessage(message), origin);
   count("a2a", result, request);
+  recordSuccess(env, request, "a2a", result, gate);
   return jsonResponse({jsonrpc: "2.0", id, result: {message: a2aMessage(result)}}, 200);
 }
 
@@ -403,7 +439,7 @@ function isModernMcp(request, rpc) {
   return header === "2026-07-28" || (rpc && rpc.method === "server/discover");
 }
 
-async function handleMcp(request, origin) {
+async function handleMcp(request, origin, env, gate) {
   if (request.method === "GET" || request.method === "HEAD") {
     return jsonResponse({ok:false, error:"method_not_allowed", reason:"POST JSON-RPC to /mcp."}, 405);
   }
@@ -467,12 +503,14 @@ async function handleMcp(request, origin) {
     else if (name === "get_parts_kit") record = kitRecord(origin);
     else return jsonResponse(rpcError(rpc.id, -32601, "Unknown tool"), 200);
     count("mcp", record, request);
+    recordSuccess(env, request, "mcp", record, gate);
     return jsonResponse({jsonrpc: "2.0", id: rpc.id, result: mcpCallResult(record, modern)});
   }
   return jsonResponse(rpcError(rpc.id, -32601, "Method not found"), 200);
 }
 
-async function route(request) {
+async function route(request, env) {
+  const gate = {wrote: false};
   if (request.method === "OPTIONS") {
     return empty(204, {
       "access-control-allow-origin": "*",
@@ -494,17 +532,30 @@ async function route(request) {
   if (path === "/llms.txt" && getLike) return send(textResponse(llmsText(origin), 200, "text/plain; charset=utf-8"));
   if (path === "/.well-known/agent-card.json" && getLike) return send(jsonResponse(cardRecord(origin)));
   if (path === "/.well-known/agent-registration.json" && getLike) return send(jsonResponse(registrationRecord(origin)));
-  if (path === "/v1/kit" && getLike) return send(jsonResponse(kitRecord(origin)));
-  if (path === "/v1/offers" && getLike) return send(jsonResponse(CACHE.offers));
+  if (path === "/v1/kit" && getLike) {
+    const result = kitRecord(origin);
+    if (request.method === "GET") recordSuccess(env, request, "get", result, gate);
+    return send(jsonResponse(result));
+  }
+  if (path === "/v1/offers" && getLike) {
+    if (request.method === "GET") recordSuccess(env, request, "get", CACHE.offers, gate);
+    return send(jsonResponse(CACHE.offers));
+  }
   if (path === "/v1/usage" && getLike) return send(jsonResponse(usageRecord()));
   if (path === "/v1/parts/so101" && getLike) {
     const result = CACHE.catalogs.so101;
-    if (request.method === "GET") count("get", result, request);
+    if (request.method === "GET") {
+      count("get", result, request);
+      recordSuccess(env, request, "get", result, gate);
+    }
     return send(jsonResponse(result));
   }
   if (path === "/v1/parts/openarm" && getLike) {
     const result = CACHE.catalogs.openarm;
-    if (request.method === "GET") count("get", result, request);
+    if (request.method === "GET") {
+      count("get", result, request);
+      recordSuccess(env, request, "get", result, gate);
+    }
     return send(jsonResponse(result));
   }
   if (path.startsWith("/v1/parts/") && getLike) {
@@ -518,18 +569,21 @@ async function route(request) {
       }, 400));
     }
     const result = lookup(partId);
-    if (request.method === "GET") count("get", result, request);
+    if (request.method === "GET") {
+      count("get", result, request);
+      recordSuccess(env, request, "get", result, gate);
+    }
     return send(jsonResponse(result, result.ok ? 200 : 404));
   }
-  if (path === "/a2a") return handleA2A(request, url, origin);
-  if (path === "/mcp") return handleMcp(request, origin);
+  if (path === "/a2a") return handleA2A(request, url, origin, env, gate);
+  if (path === "/mcp") return handleMcp(request, origin, env, gate);
   return send(jsonResponse({ok:false, error:"not_found", reason:"Use GET / for the public calls."}, 404));
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     try {
-      return await route(request);
+      return await route(request, env);
     } catch (err) {
       return jsonResponse({ok:false, error:"invalid_input", reason:"Send a catalog name or a public part identifier."}, 400);
     }
