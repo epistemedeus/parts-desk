@@ -55,7 +55,7 @@ The A2A reply is an immediate message with the same public record as text and as
 
 `GET /v1/kit` returns the recipe for the offline kit. The A2A card lists the skill Get the parts kit and points `documentationUrl` at `/llms.txt`. MCP tool `get_parts_kit` returns the same typed recipe.
 
-The recipe names the canonical repository `https://github.com/epistemedeus/parts-desk` and the SHA-256 of `offline/release.json`. Run the listed commands in order from the repository root with Python 3.12. Parts lists and offers stay in local files. The sample command prints a fictional feasible plan. The last command checks a pinned signature on ephemeral synthetic TEST keys. Written quotes go to contact@neomorphic.io. Prices are on `GET /v1/offers`.
+The recipe names the canonical repository `https://github.com/epistemedeus/parts-desk` and the SHA-256 of `offline/release.json`. Start in an empty directory with a POSIX shell and Python 3.12 with venv. Run `commands[0]` to download and verify the ZIP, install the pinned packages in `.venv` and compare the sample. The remaining commands are optional checks. Parts lists and offers stay in local files. The sample command prints a fictional feasible plan. The last command checks a pinned signature on ephemeral synthetic TEST keys. Written quotes go to contact@neomorphic.io. Prices are on `GET /v1/offers`.
 
 ## What the records show
 
@@ -88,6 +88,8 @@ See the [current runtime limits](https://developers.cloudflare.com/workers/platf
 
 ## Rebuild and local check
 
+From `edge/`, run `python3 pack_kit.py` to reproduce `parts-kit.zip` from a clean `offline/` tree. The generator checks the same files and embeds the ZIP size and SHA-256 in the recipe.
+
 Use Python 3.12 and a local [workerd](https://www.npmjs.com/package/workerd) binary dated December 1, 2026 or later.
 
 `dataset.json` is the public projection. Its SHA-256 is `fbfdf895a066ca29e836274a2a9bf289b53b6cbcbf3ba94bd307b0819b566ad6`.
@@ -96,6 +98,8 @@ Use Python 3.12 and a local [workerd](https://www.npmjs.com/package/workerd) bin
 python3 -m pip install -r ../service/requirements.txt
 python3 generate.py
 WORKERD_BIN="$(command -v workerd)" python3 tests.py
+# Optional end-to-end sample with a local ZIP fixture and a fresh virtual environment
+TEST_KIT_INSTALL=1 WORKERD_BIN="$(command -v workerd)" python3 tests.py LiveWorkerTests.test_kit_install
 ```
 
 `generate.py` uses the original `catalog.py` functions to precompute the public records, then writes `worker.js`. `tests.py` starts the published `workerd` runtime locally. It does not upload the Worker or call Cloudflare.

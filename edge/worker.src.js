@@ -18,7 +18,7 @@ const SKILLS = [
   {id:"part-lookup",name:"Public part lookup",description:"Return one public SO101 or OpenArm part record with source links and remaining uncertainty.",tags:["parts","lookup"],examples:["ST-3215-C046","{\"part_id\":\"DM-J4340P-2EC\"}"],inputModes:["text/plain","application/json"],outputModes:["application/json","text/plain"]},
   {id:"parts-kit",name:"Get the parts kit",description:"Return a compact recipe for running the offline parts kit on your machine. Input files stay local.",tags:["kit","offline","recipe"],examples:["Get the parts kit","{\"operation\":\"kit\"}"],inputModes:["text/plain","application/json"],outputModes:["application/json","text/plain"]}
 ];
-const KIT_OUTPUT = {type:"object",properties:{ok:{type:"boolean"},skill:{type:"string"},invoke:{type:"string"},selector:{type:"object",properties:{operation:{type:"string"}},required:["operation"]},repo:{type:"string"},release_file:{type:"string"},release_sha256:{type:"string"},python:{type:"string"},commands:{type:"array",items:{type:"string"}},sample:{type:"object",properties:{ok:{type:"boolean"},feasible:{type:"boolean"},optimal:{type:"boolean"},status:{type:"string"},schema:{type:"string"},supplier_count:{type:"integer"},line_count:{type:"integer"},rejected_offer_count:{type:"integer"},held_line_count:{type:"integer"},within_budget:{type:"boolean"},question:{type:"string"},note:{type:"string"}},required:["ok","feasible","status","question"]},quote:{type:"string"},quote_requests:{type:"string"},quote_usd:{type:"string"},local_only:{type:"boolean"},note:{type:"string"}},required:["ok","skill","invoke","selector","repo","release_file","release_sha256","commands","sample","quote","quote_requests","local_only"]};
+const KIT_OUTPUT = {type:"object",properties:{ok:{type:"boolean"},skill:{type:"string"},invoke:{type:"string"},selector:{type:"object",properties:{operation:{type:"string"}},required:["operation"]},repo:{type:"string"},release_file:{type:"string"},release_sha256:{type:"string"},download_url:{type:"string"},archive_bytes:{type:"integer"},archive_sha256:{type:"string"},setup:{type:"string"},python:{type:"string"},commands:{type:"array",items:{type:"string"}},sample:{type:"object",properties:{ok:{type:"boolean"},feasible:{type:"boolean"},optimal:{type:"boolean"},status:{type:"string"},schema:{type:"string"},supplier_count:{type:"integer"},line_count:{type:"integer"},rejected_offer_count:{type:"integer"},held_line_count:{type:"integer"},within_budget:{type:"boolean"},question:{type:"string"},note:{type:"string"}},required:["ok","feasible","status","question"]},quote:{type:"string"},quote_requests:{type:"string"},quote_usd:{type:"string"},local_only:{type:"boolean"},note:{type:"string"}},required:["ok","skill","invoke","selector","repo","release_file","release_sha256","download_url","archive_bytes","archive_sha256","setup","commands","sample","quote","quote_requests","local_only"]};
 const TOOLS = [
   {name:"get_catalog",description:"Return the public SO101 or OpenArm catalog with source links.",inputSchema:{type:"object",properties:{catalog:{type:"string"}},required:["catalog"]},outputSchema:{type:"object",additionalProperties:true},annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}},
   {name:"get_part",description:"Return one public SO101 or OpenArm part record.",inputSchema:{type:"object",properties:{part_id:{type:"string"}},required:["part_id"]},outputSchema:{type:"object",additionalProperties:true},annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}},
@@ -164,6 +164,10 @@ function kitRecord(origin) {
     repo: kit.repo,
     release_file: kit.release_file,
     release_sha256: kit.release_sha256,
+    download_url: kit.download_url,
+    archive_bytes: kit.archive_bytes,
+    archive_sha256: kit.archive_sha256,
+    setup: kit.setup,
     python: kit.python,
     commands: kit.commands,
     sample: kit.sample,

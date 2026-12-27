@@ -7,8 +7,8 @@
   "public_files": [
     {
       "file": "worker.js",
-      "bytes": 74922,
-      "sha256": "4276f406a1652bc9e16d0b67aa2eb2e001dc1510848d8e73d1c5a0c21306eb75"
+      "bytes": 76377,
+      "sha256": "1518b1f95ea529063df871af48676e79cad67ec8b28d48d5fff0de3b29c851ac"
     },
     {
       "file": "dataset.json",
@@ -17,8 +17,8 @@
     },
     {
       "file": "README.md",
-      "bytes": 6898,
-      "sha256": "31caeb3b6149dee13b8794f7e533a7e158c7c76dbcfb76ea961d1e7146da34ba"
+      "bytes": 7431,
+      "sha256": "ff90bcd06cde50e8dc5ca910be0969ff4f3b281a3623bbf596c8bcd34e63a3c1"
     }
   ],
   "note": "Hashes cover the public Worker files. Deploy worker.js as a single module. No secret is required."

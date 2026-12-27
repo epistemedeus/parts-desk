@@ -31,7 +31,9 @@ curl -fsS https://parts-desk.epistemedeus.workers.dev/v1/parts/ST-3215-C046
 
 ## Compare offers privately
 
-Try two fictional orders from the repository root with Python 3.12.
+[Download the parts kit and run the sample](https://github.com/epistemedeus/parts-desk/releases/tag/parts-kit-v1.0.0). Compare quantities, freight and budget on your own computer.
+
+If you have the full repository, try both fictional orders from its root with Python 3.12.
 
 ```sh
 python3 -m venv .venv
