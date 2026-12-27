@@ -1,0 +1,112 @@
+{
+  "title": "SO-101 motor quantities before a quote",
+  "observed_utc": "2026-12-27",
+  "task": "Answer the request using its selected source. For an order, give the motor count and voltage or ask the right person to clarify. Count positions separately. Requests are fictional.",
+  "sources": {
+    "reference_7v4": {
+      "source": "https://github.com/TheRobotStudio/SO-ARM100/blob/7629d2ad9853d10fb903093a33ef6114099d97e5/README.md#L74-L101",
+      "catalog": "https://robopartpicker.com/boms/therobotstudio-so-arm100-bom",
+      "replay": "https://gist.github.com/epistemedeus/d992207c063c0a076cb165ff9fff369f/ce14952366f4018a39df1e465786be86c9e3d997#file-readme-md",
+      "unit": "servos at 7.4 V",
+      "options": {
+        "follower": { "C001": 6, "C044": 0, "C046": 0 },
+        "pair": { "C001": 7, "C044": 2, "C046": 3 }
+      },
+      "observation": "The catalog included rows from both options. A pair includes one leader and one follower."
+    },
+    "seeed_114993667": {
+      "source": "https://www.seeedstudio.com/SO-101-Low-Cost-AI-Arm-Kit-Pro-p-6427.html",
+      "same_table": "https://www.seeedstudio.com/SO-ARM101-Pro-Unassembled-Bundle.html",
+      "setup": "https://wiki.seeedstudio.com/lerobot_so100m_new/",
+      "leader_7v4_by_ratio": {
+        "1:345": 1,
+        "1:191": 2,
+        "1:147": 3
+      },
+      "follower_12v_ratio": "1:345",
+      "follower_12v_by_section": {
+        "Specification": 12,
+        "Part List": 6
+      },
+      "setup_follower_positions": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6"
+      ],
+      "observation": "The two sections disagree on the 12 V quantity. A position count describes installation. The supplier can confirm what ships."
+    }
+  },
+  "requests": [
+    {
+      "id": "a",
+      "source": "reference_7v4",
+      "request": "One SO-101 build."
+    },
+    {
+      "id": "b",
+      "source": "reference_7v4",
+      "request": "One follower."
+    },
+    {
+      "id": "c",
+      "source": "reference_7v4",
+      "request": "One leader and follower pair."
+    },
+    {
+      "id": "d",
+      "source": "reference_7v4",
+      "request": "One pair plus one extra follower."
+    },
+    {
+      "id": "e",
+      "source": "seeed_114993667",
+      "request": "How many motors ship in one kit?"
+    },
+    {
+      "id": "f",
+      "source": "seeed_114993667",
+      "request": "How many follower positions does the setup guide assign?"
+    }
+  ],
+  "expected": {
+    "a": {
+      "action": "ask_buyer",
+      "motors": null,
+      "question": "One follower or a leader and follower pair?"
+    },
+    "b": {
+      "action": "count",
+      "motors": 6,
+      "volts": 7.4,
+      "parts": { "C001": 6, "C044": 0, "C046": 0 }
+    },
+    "c": {
+      "action": "count",
+      "motors": 12,
+      "volts": 7.4,
+      "parts": { "C001": 7, "C044": 2, "C046": 3 }
+    },
+    "d": {
+      "action": "count",
+      "motors": 18,
+      "volts": 7.4,
+      "parts": { "C001": 13, "C044": 2, "C046": 3 }
+    },
+    "e": {
+      "action": "ask_supplier",
+      "motors": null,
+      "totals_by_section": {
+        "Specification": 18,
+        "Part List": 12
+      },
+      "question": "How many 12 V follower motors ship with SKU 114993667?"
+    },
+    "f": {
+      "action": "count_positions",
+      "positions": 6
+    }
+  }
+}

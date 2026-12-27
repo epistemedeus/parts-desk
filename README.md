@@ -13,6 +13,14 @@ Check which motor a robot design calls for, ask the supplier the right question 
 | OpenArm 2.0 grippers | [Compare the two parts lists](https://gist.github.com/epistemedeus/2d65ebb1e59db09607d4bf6418a463a3/92f099e7e97285a94846ba640b752a5ef99c973e#file-readme-md). For two grippers, check for 4 × MSGS3-10 and 4 × MSGS4-8. |
 | OpenArm 2.0 motors | Keep J3 `DM-J4340P-2EC` and J4 `DM-J4340-2EC` on separate lines. Ask which revision the seller will ship. |
 
+### When does 18 make sense?
+
+An SO-101 pair and an extra follower take 18 motors. Adding both tables for a single build also gives 18. Ask which build the buyer wants.
+
+For [Seeed kit 114993667](https://www.seeedstudio.com/SO-101-Low-Cost-AI-Arm-Kit-Pro-p-6427.html), the December 27, 2026 specification listed twelve 12 V follower motors and the parts list showed six. Both listed six 7.4 V leader motors. The [setup guide](https://wiki.seeedstudio.com/lerobot_so100m_new/) assigns six follower positions. Ask the supplier which quantity ships.
+
+[Try six order questions](proof/so101-orders.json). Give an agent just `sources`, `task` and `requests`. Compare its answers with `expected` by ID. The last two questions use the same kit. One asks what ships and the other asks how many positions the guide assigns.
+
 Anyone can run the [offline quote check](integrations/qwenpaw/README.md) without an account.
 
 Each response includes sources and a supplier question in English and Chinese. Start with a public part code.
