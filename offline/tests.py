@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -354,6 +355,24 @@ class KitTests(unittest.TestCase):
         for leak in LEAKS + ("V1.0", "V1.1", "USD", "DDP"):
             self.assertNotIn(leak, text)
 
+    def test_only_feasible_plans_can_be_optimal(self):
+        line = {"sku": "fixture", "quantity": 2}
+        offer = {"sku": "fixture", "supplier": "sample", "unit_cents": 12,
+                 "capacity": 4, "moq": 1, "freight_cents": 3}
+        for changes, budget, valid in [
+            ({"capacity": 1}, 100, False),
+            ({"moq": 3}, 100, False),
+            ({}, 26, False),
+            ({}, 27, True),
+            ({}, 28, True),
+        ]:
+            with self.subTest(changes=changes, budget=budget):
+                plan = shipping.allocate([line], [{**offer, **changes}], budget, num_workers=1)
+                self.assertEqual(plan["feasible"], valid)
+                self.assertEqual(plan["optimal"], valid)
+                self.assertEqual(plan["status"], "optimal" if valid else "infeasible")
+                self.assertEqual(bool(plan["allocations"]), valid)
+
     def test_public_hold_refuse_and_infeasible_hide_raw_terms(self):
         env = self._cli_env()
         packet = load_sample()
@@ -399,6 +418,8 @@ class KitTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertFalse(result["feasible"])
         self.assertEqual(result["status"], "infeasible")
+        self.assertFalse(result["optimal"])
+        self.assertFalse(result["private"]["plan"]["optimal"])
         dumped = public_dump(result)
         self._assert_public_clean(dumped)
         recovered = load_sample()
@@ -406,6 +427,7 @@ class KitTests(unittest.TestCase):
         again = client.run_packet(recovered)
         self.assertTrue(again["ok"], again.get("status"))
         self.assertEqual(again["private"]["plan"]["cost_cents"], 84800)
+        self.assertTrue(again["optimal"])
 
     def test_private_out_exclusive_0600_and_preserve(self):
         env = self._cli_env()
@@ -506,10 +528,42 @@ class KitTests(unittest.TestCase):
                     }
                 )
         timed = shipping.allocate(lines, offers, 10**9, time_limit_s=0.001, num_workers=1)
-        self.assertEqual(timed["status"], "timeout")
-        self.assertFalse(timed["feasible"])
+        # A short wall clock may still yield an incumbent. Verify its actual contents.
+        self.assertIn(timed["status"], ("timeout", "feasible", "optimal"))
+        self.assertEqual(timed["feasible"], timed["status"] != "timeout")
+        self.assertEqual(timed["optimal"], timed["status"] == "optimal")
+        if timed["feasible"]:
+            totals = {line["sku"]: 0 for line in lines}
+            prices = {(o["supplier"], o["sku"]): o for o in offers}
+            goods, freight = 0, {}
+            for row in timed["allocations"]:
+                offer = prices[row["supplier"], row["sku"]]
+                self.assertLessEqual(offer["moq"], row["quantity"])
+                self.assertLessEqual(row["quantity"], offer["capacity"])
+                totals[row["sku"]] += row["quantity"]
+                goods += row["quantity"] * offer["unit_cents"]
+                freight[row["supplier"]] = offer["freight_cents"]
+            self.assertEqual(totals, {line["sku"]: line["quantity"] for line in lines})
+            self.assertEqual(timed["cost_cents"], goods + sum(freight.values()))
+        else:
+            self.assertFalse(timed["allocations"])
+            self.assertIsNone(timed["cost_cents"])
         proved = shipping.allocate(lines, offers, 10**9, time_limit_s=5, num_workers=1)
         self.assertTrue(proved["feasible"])
+
+        # Exercise the no-incumbent path independently of the solver's speed.
+        with patch.object(shipping.cp_model, "CpSolver") as solver:
+            solver.return_value.Solve.return_value = shipping.cp_model.UNKNOWN
+            stopped = shipping.allocate(lines, offers, 10**9, num_workers=1)
+            self.assertEqual(stopped["status"], "timeout")
+            self.assertFalse(stopped["feasible"])
+            self.assertFalse(stopped["optimal"])
+            self.assertEqual(stopped["allocations"], [])
+            recovered = shipping.allocate(lines, offers, 10**9, previous=proved, num_workers=1)
+            self.assertEqual(recovered["status"], "feasible")
+            self.assertTrue(recovered["feasible"])
+            self.assertFalse(recovered["optimal"])
+            self.assertEqual(recovered["cost_cents"], proved["cost_cents"])
 
     def test_split_and_freight_reverse_against_oracle(self):
         packet = load_sample()
@@ -1235,6 +1289,9 @@ class KitTests(unittest.TestCase):
         raw = ic.handle("compare", {"buyer_record": buyer, "supplier_record": denied})
         self.assertEqual(raw["outcome"], "mismatch")
 
+    def test_repository_worked_example(self):
+        if not (ROOT.parent / "worked_example.py").is_file():
+            self.skipTest("Repository example is outside the standalone kit")
         repo = ROOT.parent
         worked = subprocess.run(
             [PY, "-B", "worked_example.py"],

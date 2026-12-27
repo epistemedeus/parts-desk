@@ -22,7 +22,7 @@ python3 client.py run --input packet.json
 
 The sample asks for two joint motors with a named V1.1 revision. Wrong suffixes, the other revision, and unmarked offers drop out. A higher unit price can still win after one freight charge per supplier. Identical repeats of the same specification add their quantities. Two different specifications of one part code stop for a clarification before any plan. One missing revision holds the whole list. A named ratio that disagrees with the catalog record also holds. Repeated supplier rows must share the same price, capacity, and freight.
 
-The public result contains `ok`, `feasible`, `status`, counts and a question for the buyer.
+Review a plan when `ok` and `feasible` are both true. The `optimal` flag means the selected plan has the lowest proven cost. For the sample, a budget of $848 works. At $847.99 the comparison returns `infeasible`, with both `feasible` and `optimal` false.
 
 ## GSXT check
 

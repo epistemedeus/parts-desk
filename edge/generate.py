@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shlex
 import sys
 from pathlib import Path
 
@@ -13,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+from pack_kit import RELEASE_SHA256, archive
 from catalog import (  # noqa: E402
     catalog_record,
     dataset_sha256,
@@ -27,14 +29,10 @@ EXPECTED_DATASET = "fbfdf895a066ca29e836274a2a9bf289b53b6cbcbf3ba94bd307b0819b56
 SRC = HERE / "worker.src.js"
 OUT = HERE / "worker.js"
 DATA = HERE / "dataset.json"
-OFFLINE_RELEASE = HERE.parent / "offline" / "release.json"
 
 # Build-time inputs. Override with PARTS_KIT_REPO and PARTS_KIT_RELEASE_SHA256.
 KIT_REPO = os.environ.get("PARTS_KIT_REPO", "https://github.com/epistemedeus/parts-desk")
-KIT_RELEASE_SHA256 = os.environ.get(
-    "PARTS_KIT_RELEASE_SHA256",
-    "0f165efbb6fca889e42ced074d5c104bbd8201685e2cd9047821421ce598565e",
-)
+KIT_URL = "https://github.com/epistemedeus/parts-desk/releases/download/parts-kit-v1.0.1/parts-kit.zip"
 KIT_IMAGE = "https://neomorphic.io/favicon.svg"
 KIT_NANDA = (
     "https://api.nandaindex.org/api/v1/resolve?locator=urn%3Aair%3Aneomorphic.io%3Aagent%3Aneomorphic"
@@ -83,16 +81,22 @@ def offers_record() -> dict:
     }
 
 
-def kit_release_sha256() -> str:
-    if OFFLINE_RELEASE.is_file():
-        digest = hashlib.sha256(OFFLINE_RELEASE.read_bytes()).hexdigest()
-        if digest != KIT_RELEASE_SHA256:
-            raise SystemExit(f"offline release hash mismatch: {digest}")
-        return digest
-    return KIT_RELEASE_SHA256
-
-
 def kit_record() -> dict:
+    payload = archive()
+    size = len(payload)
+    digest = hashlib.sha256(payload).hexdigest()
+    fetch = f"""import hashlib, io, os, urllib.request, zipfile
+if os.listdir():
+    raise SystemExit("Start in an empty directory")
+with urllib.request.urlopen("{KIT_URL}", timeout=60) as response:
+    data = response.read({size + 1})
+if len(data) != {size} or hashlib.sha256(data).hexdigest() != "{digest}":
+    raise SystemExit("Kit download failed verification")
+with zipfile.ZipFile(io.BytesIO(data)) as kit:
+    if hashlib.sha256(kit.read("offline/release.json")).hexdigest() != "{RELEASE_SHA256}":
+        raise SystemExit("Kit manifest failed verification")
+    os.mkdir("offline")
+    kit.extractall()"""
     return {
         "ok": True,
         "skill": "Get the parts kit",
@@ -100,15 +104,20 @@ def kit_record() -> dict:
         "selector": {"operation": "kit"},
         "repo": KIT_REPO,
         "release_file": "offline/release.json",
-        "release_sha256": kit_release_sha256(),
+        "release_sha256": RELEASE_SHA256,
+        "download_url": KIT_URL,
+        "archive_bytes": size,
+        "archive_sha256": digest,
+        "setup": "In an empty directory with Python 3.12 and venv, run the first command in a POSIX shell for the sample. The remaining checks are optional.",
         "python": "3.12",
         "commands": [
-            "python3 -c \"import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('offline/release.json').read_bytes()).hexdigest())\"",
-            "python3 -m pip install -r offline/requirements.txt",
-            "python3 offline/client.py sample",
-            "python3 offline/client.py run --input offline/sample.json",
-            "python3 offline/metrology_seal.py sample",
-            "python3 offline/metrology_seal.py self-test",
+            f"python3.12 -I -c {shlex.quote(fetch)} &&\n"
+            "python3.12 -I -m venv .venv &&\n"
+            ".venv/bin/python3 -m pip install -r offline/requirements.txt &&\n"
+            ".venv/bin/python3 offline/client.py sample",
+            ".venv/bin/python3 offline/client.py run --input offline/sample.json",
+            ".venv/bin/python3 offline/metrology_seal.py sample",
+            ".venv/bin/python3 offline/metrology_seal.py self-test",
         ],
         "sample": {
             "ok": True,
@@ -131,7 +140,7 @@ def kit_record() -> dict:
     }
 
 
-def main() -> None:
+def render() -> bytes:
     raw = DATA.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     if digest != EXPECTED_DATASET or digest != dataset_sha256():
@@ -161,7 +170,17 @@ def main() -> None:
     if "/*__CACHE__*/" not in src:
         raise SystemExit("worker.src.js is missing the cache placeholder")
     out = src.replace("/*__CACHE__*/", blob)
-    OUT.write_text(out, encoding="utf-8")
+    return out.encode("utf-8")
+
+
+def main() -> None:
+    OUT.write_bytes(render())
+    release = HERE / "release.json"
+    record = json.loads(release.read_bytes())
+    for row in record["public_files"]:
+        data = (HERE / row["file"]).read_bytes()
+        row.update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+    release.write_bytes((json.dumps(record, indent=2) + "\n").encode())
     print(f"wrote {OUT} bytes={OUT.stat().st_size} sha256={hashlib.sha256(OUT.read_bytes()).hexdigest()}")
 
 

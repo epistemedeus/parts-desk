@@ -4,8 +4,15 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
+import io
 import json
+import shutil
+import tempfile
+import threading
+import zipfile
+from http.server import BaseHTTPRequestHandler, HTTPServer
 import os
 import subprocess
 import sys
@@ -26,6 +33,8 @@ from a2a.helpers import new_text_message
 from a2a.types import Role, SendMessageRequest
 from mcp.client.client import Client
 
+from generate import render
+from pack_kit import OFFLINE, archive
 from catalog import catalog_record, dataset_sha256, part_record
 
 WORKERD = Path(os.environ.get("WORKERD_BIN", "workerd"))
@@ -173,6 +182,39 @@ async def _mcp_call(tool: str, arguments: dict) -> dict:
 
 
 class FileTests(unittest.TestCase):
+    def test_generated_files_and_archive(self):
+        self.assertEqual((HERE / "worker.js").read_bytes(), render())
+        for row in json.loads((HERE / "release.json").read_bytes())["public_files"]:
+            data = (HERE / row["file"]).read_bytes()
+            self.assertEqual((len(data), hashlib.sha256(data).hexdigest()), (row["bytes"], row["sha256"]))
+        with zipfile.ZipFile(io.BytesIO(archive())) as kit:
+            names = sorted("offline/" + p.name for p in OFFLINE.iterdir())
+            self.assertEqual(len(names), 13)
+            self.assertEqual(kit.namelist(), names)
+            for name in names:
+                self.assertEqual(kit.read(name), (HERE.parent / name).read_bytes())
+
+    def test_pack_rejects_dirty_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = shutil.copytree(OFFLINE, Path(tmp) / "offline")
+            path = root / "sample.json"
+            path.unlink()
+            with self.assertRaises(ValueError):
+                archive(root)
+            path.symlink_to(OFFLINE / path.name)
+            with self.assertRaises(ValueError):
+                archive(root)
+            path.unlink()
+            data = (OFFLINE / path.name).read_bytes()
+            path.write_bytes(b"!" + data[1:])
+            with self.assertRaises(ValueError):
+                archive(root)
+            path.write_bytes(data)
+            self.assertEqual(archive(root), archive())
+            (root / ".extra").touch()
+            with self.assertRaises(ValueError):
+                archive(root)
+
     def test_dataset_bytes_and_worker_size(self) -> None:
         raw = (HERE / "dataset.json").read_bytes()
         self.assertEqual(hashlib.sha256(raw).hexdigest(), DATASET_SHA)
@@ -458,6 +500,62 @@ class LiveWorkerTests(unittest.TestCase):
         response = httpx.get(f"{ORIGIN}/.well-known/agent.json", timeout=2)
         self.assertEqual(response.status_code, 404)
 
+    @unittest.skipUnless(os.environ.get("TEST_KIT_INSTALL") == "1", "optional clean venv install")
+    def test_kit_install(self):
+        recipe = httpx.get(f"{ORIGIN}/v1/kit", timeout=3).json()
+        payload = archive()
+        requests = []
+
+        class Asset(BaseHTTPRequestHandler):
+            def do_GET(self):
+                requests.append(self.path)
+                self.send_response(status)
+                self.end_headers()
+                self.wfile.write(content)
+
+        with (
+            HTTPServer(("127.0.0.1", 0), Asset) as server,
+            tempfile.TemporaryDirectory() as tmp,
+            contextlib.ExitStack() as cleanup,
+        ):
+            url = f"http://127.0.0.1:{server.server_port}/parts-kit.zip"
+            command = recipe["commands"][0].replace(recipe["download_url"], url)
+            thread = threading.Thread(target=server.serve_forever)
+            thread.start()
+
+            cleanup.callback(thread.join)
+            cleanup.callback(server.shutdown)
+
+            def run(cmd):
+                return subprocess.run(["sh", "-c", cmd], cwd=tmp, text=True, capture_output=True, timeout=180)
+
+            root = Path(tmp)
+            sentinel = root / ".keep"
+            sentinel.write_bytes(b"buyer")
+            status, content = 200, payload
+            self.assertIn("empty directory", run(command).stderr)
+            self.assertEqual(requests, [])
+            self.assertEqual(sentinel.read_bytes(), b"buyer")
+            sentinel.unlink()
+            for status, content in [(404, payload), (200, payload[:-1]), (200, b"!" + payload[1:])]:
+                result = run(command)
+                self.assertNotEqual(result.returncode, 0)
+                if status == 200:
+                    self.assertIn("failed verification", result.stderr)
+                self.assertEqual(list(root.iterdir()), [])
+            status, content = 200, payload
+            result = run(command)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(requests, ["/parts-kit.zip"] * 4)
+            sample = json.loads(result.stdout[result.stdout.index("{"):])
+            # The recipe summarizes the CLI limits in a separate note.
+            for key, value in recipe["sample"].items():
+                if key != "note":
+                    self.assertEqual(sample[key], value, key)
+            for check in recipe["commands"][1:]:
+                result = run(check)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_kit_get_head_and_typed_fields(self) -> None:
         response = httpx.get(f"{ORIGIN}/v1/kit", timeout=3)
         self.assertEqual(response.status_code, 200)
@@ -470,8 +568,13 @@ class LiveWorkerTests(unittest.TestCase):
         self.assertEqual(body["release_file"], "offline/release.json")
         self.assertEqual(
             body["release_sha256"],
-            "0f165efbb6fca889e42ced074d5c104bbd8201685e2cd9047821421ce598565e",
+            "53faa117e90f2e02e37f9b664c026783ee35dc8732ad500e9b3c694adc217a3b",
         )
+        self.assertEqual(body["download_url"], body["repo"] + "/releases/download/parts-kit-v1.0.1/parts-kit.zip")
+        self.assertEqual(body["archive_bytes"], len(archive()))
+        self.assertEqual(body["archive_sha256"], hashlib.sha256(archive()).hexdigest())
+        for key in ("download_url", "archive_sha256", "release_sha256", "archive_bytes"):
+            self.assertIn(str(body[key]), body["commands"][0])
         self.assertTrue(body["commands"])
         self.assertTrue(any("client.py sample" in cmd for cmd in body["commands"]))
         self.assertTrue(any("self-test" in cmd for cmd in body["commands"]))
@@ -495,7 +598,7 @@ class LiveWorkerTests(unittest.TestCase):
         get_kit = httpx.get(f"{ORIGIN}/v1/kit", timeout=3).json()
         self.assertEqual(phrase, get_kit)
         selector = asyncio.run(_sdk_roundtrip('{"operation":"kit"}'))
-        self.assertEqual(selector["release_sha256"], get_kit["release_sha256"])
+        self.assertEqual(selector, get_kit)
         self.assertEqual(selector["invoke"], "Get the parts kit")
         bad = asyncio.run(_sdk_roundtrip("please buy this now"))
         self.assertFalse(bad["ok"])
@@ -523,7 +626,7 @@ class LiveWorkerTests(unittest.TestCase):
         self.assertIsNotNone(schema)
         required = schema.get("required") if isinstance(schema, dict) else getattr(schema, "required", None)
         self.assertTrue(required)
-        for key in ("ok", "skill", "repo", "release_sha256", "commands", "sample", "quote"):
+        for key in ("ok", "skill", "repo", "release_sha256", "download_url", "archive_bytes", "archive_sha256", "setup", "commands", "sample", "quote"):
             self.assertIn(key, required)
         annotations = getattr(kit_tool, "annotations", None)
         if annotations is not None:
@@ -580,7 +683,7 @@ class LiveWorkerTests(unittest.TestCase):
         self.assertIn("/v1/kit", llms)
         self.assertIn("get_parts_kit", llms)
         self.assertIn("https://github.com/epistemedeus/parts-desk", llms)
-        self.assertIn("0f165efbb6fca889e42ced074d5c104bbd8201685e2cd9047821421ce598565e", llms)
+        self.assertIn("53faa117e90f2e02e37f9b664c026783ee35dc8732ad500e9b3c694adc217a3b", llms)
         self.assertIn("contact@neomorphic.io", llms)
         self.assertNotIn("\u2014", llms)
         self.assertNotIn("\u2013", llms)

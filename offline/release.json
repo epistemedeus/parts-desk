@@ -1,9 +1,9 @@
 {
   "files": [
     {
-      "bytes": 5437,
+      "bytes": 5600,
       "file": "README.md",
-      "sha256": "2683695c831297c47cebcc8959f53ac1e97b2deb86974b645eff9a7071008475"
+      "sha256": "4a3d0820a5f1ae28ace6b248d7415bcf6841eb0af6f2219baecdbdcab45d91c2"
     },
     {
       "bytes": 688,
@@ -51,14 +51,14 @@
       "sha256": "5f41a28a95c39266b095da10565cedf1fd314acbf6a2ca6a3e053942e6c7463e"
     },
     {
-      "bytes": 17362,
+      "bytes": 17363,
       "file": "shipping.py",
-      "sha256": "2536b94d2a83b95c2fef6f0e047dfaf5831955f1c5773c3b39ff45823e78231f"
+      "sha256": "ed61ffd91d350951dd9e4339a5cad1e84a94799bf5e7a566136c9f513dec0993"
     },
     {
-      "bytes": 56093,
+      "bytes": 59316,
       "file": "tests.py",
-      "sha256": "9de9464a334d213c54ba06ea796a73dcb2a71e217d3bd77524da7ed030b4911a"
+      "sha256": "79ef0ef1e7f44862e56fc145456f519bcd03530a3a819c100930b84addd3aea0"
     }
   ],
   "note": "Allowlist for the offline kit. Hashes cover exact file bytes.",

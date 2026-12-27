@@ -106,7 +106,7 @@ def allocate(
         if status_code == cp_model.INFEASIBLE:
             return _result(
                 feasible=False,
-                optimal=True,
+                optimal=False,
                 status="infeasible",
                 digest=digest,
                 elapsed=elapsed,
