@@ -1,0 +1,251 @@
+{
+  "revision": "OpenArm 2.0",
+  "requested": [
+    {
+      "role": "J1/J2",
+      "model": "DM-J8009P-2EC",
+      "quantity": 4
+    },
+    {
+      "role": "J3",
+      "model": "DM-J4340P-2EC",
+      "quantity": 2
+    },
+    {
+      "role": "J4",
+      "model": "DM-J4340-2EC",
+      "quantity": 2
+    },
+    {
+      "role": "J5-J8",
+      "model": "DM-J4310-2EC",
+      "quantity": 8,
+      "revision": "V1.1"
+    }
+  ],
+  "offerRevision": "A",
+  "offered": [
+    {
+      "role": "J1/J2",
+      "model": "DM-J8009P-2EC",
+      "quantity": 4
+    },
+    {
+      "role": "J3",
+      "model": "DM-J4340P-2EC",
+      "quantity": 2
+    },
+    {
+      "role": "J4",
+      "model": "DM-J4340P-2EC",
+      "quantity": 2
+    },
+    {
+      "role": "J5-J8",
+      "model": "DM-J4310-2EC",
+      "quantity": 8,
+      "revision": "V1.1"
+    }
+  ],
+  "alternativeRevision": "B",
+  "alternative": [
+    {
+      "role": "J1/J2",
+      "model": "DM-J8009P-2EC",
+      "quantity": 4
+    },
+    {
+      "role": "J3",
+      "model": "DM-J4340P-2EC",
+      "quantity": 2
+    },
+    {
+      "role": "J4",
+      "model": "DM-J4340-2EC",
+      "quantity": 2
+    },
+    {
+      "role": "J5-J8",
+      "model": "DM-J4310-2EC",
+      "quantity": 8,
+      "revision": "V1.1"
+    }
+  ],
+  "format": "openarm-coverage-v1",
+  "reference": {
+    "example": "openarm-2-joint-variant",
+    "revision": "OpenArm 2.0",
+    "requested": [
+      {
+        "role": "J1/J2",
+        "model": "DM-J8009P-2EC",
+        "quantity": 4
+      },
+      {
+        "role": "J3",
+        "model": "DM-J4340P-2EC",
+        "quantity": 2
+      },
+      {
+        "role": "J4",
+        "model": "DM-J4340-2EC",
+        "quantity": 2
+      },
+      {
+        "role": "J5-J8",
+        "model": "DM-J4310-2EC",
+        "quantity": 8,
+        "revision": "V1.1"
+      }
+    ],
+    "source": {
+      "citation": "Enactic, OpenArm 2.0 BOM.xlsx, Arm (Right and Left), B3:D6, items 1 to 4. Modified 9 November 2026 UTC. Retrieved 29 December 2026 UTC.",
+      "guide": "https://docs.openarm.dev/hardware/openarm-2.0/general/",
+      "folder": "https://drive.google.com/drive/folders/1xxUdRus6mLwiBF3Q8xM0EPuFHIoYix0A",
+      "workbook": "https://docs.google.com/spreadsheets/d/15p1PYmEKcDmnYQ5Hy_trM8gIoFCADF5a/edit",
+      "retrievedXlsxSha256": "659669842718ba24f44fa7d1436c7ad56ef45f102118ad53bccc5f3652e78726"
+    }
+  },
+  "input": {
+    "role": "J4",
+    "claim": "modeled_torque",
+    "dossier": "SYN-0002",
+    "offered": [
+      {
+        "role": "J1/J2",
+        "model": "DM-J8009P-2EC",
+        "quantity": 4
+      },
+      {
+        "role": "J3",
+        "model": "DM-J4340P-2EC",
+        "quantity": 2
+      },
+      {
+        "role": "J4",
+        "model": "DM-J4340-2EC",
+        "quantity": 2
+      },
+      {
+        "role": "J5-J8",
+        "model": "DM-J4310-2EC",
+        "quantity": 8,
+        "revision": "V1.1"
+      }
+    ]
+  },
+  "filesBase64": {
+    "json": "ewogICJhdWRpdERhdGUiOiAiMjAyNi0xMi0yNCIsCiAgImNvcnJvYm9yYXRpbmdQbGF0Zm9ybXMiOiBbCiAgICAiRW5hY3RpYyBPcGVuQXJtIDIuMCAoSjMvSjQgVXBwZXIgQXJtICYgRWxib3cpIgogIF0sCiAgImRlcml2ZWRNZXRyaWNzIjogewogICAgImNvbnRpbnVvdXNUb3JxdWVEZW5zaXR5Tm1QZXJLZyI6IDI0LAogICAgImNvcHBlckxvc3NQZWFrVyI6IDU0LjEsCiAgICAiY29wcGVyTG9zc1JhdGVkVyI6IDYsCiAgICAibW90b3JDb25zdGFudEttTm1QZXJTcXJ0VyI6IDMuNjcsCiAgICAicGVha0N1cnJlbnRBIjogNi42MywKICAgICJwZWFrVG9ycXVlRGVuc2l0eU5tUGVyS2ciOiA3MiwKICAgICJyYXRlZEN1cnJlbnRBIjogMi4yMSwKICAgICJyZWZsZWN0ZWRJbmVydGlhRmFjdG9yIjogMTYwMCwKICAgICJyZWZsZWN0ZWRJbmVydGlhS2dDbTIiOiAyMjQsCiAgICAic3BlY2lmaWNDb3N0UGVha1VzZFBlck5tIjogNS43NCwKICAgICJzcGVjaWZpY0Nvc3RSYXRlZFVzZFBlck5tIjogMTcuMjIKICB9LAogICJmaWVsZE5vdGVzIjogWwogICAgIlR3by1zdGFnZSA0MDoxIHBsYW5ldGFyeSByZWR1Y3Rpb24gcHVzaGVzIHBlYWsgdG9ycXVlIGRlbnNpdHkgdG8gNzIuMCBObS9rZyBpbiBhIDM3NSBnLCA1NyBtbSBwYWNrYWdlLCB0cmFkaW5nIGJhY2tkcml2YWJpbGl0eSBmb3IgZ3Jhdml0eS1ob2xkaW5nIGxldmVyYWdlIGF0IHRoZSBlbGJvdy4iLAogICAgIlJlZmxlY3RlZCByb3RvciBpbmVydGlhIHNjYWxlcyBieSBOXjIgPSAxNjAweCwgbWFraW5nIGFjdGl2ZSBpbXBlZGFuY2UgdHVuaW5nIGFuZCBvdXRwdXQtZW5jb2RlciBkYW1waW5nIGVzc2VudGlhbCBkdXJpbmcgc3RpZmYgY29udGFjdCB0YXNrcy4iLAogICAgIkRvY3VtZW50ZWQgZWZmZWN0aXZlIG91dHB1dCBLdCBvZiA0LjA3IE5tL0Ega2VlcHMgcGhhc2UgY3VycmVudHMgbG93ICgyLjIgQSBjb250aW51b3VzIGF0IDkgTm0gcmF0ZWQpLCBsaW1pdGluZyBjb3BwZXIgZGlzc2lwYXRpb24gZXZlbiBpbnNpZGUgY29tcGFjdCBmb3JlYXJtIGVuY2xvc3VyZXMuIiwKICAgICJIaWdoZXItdG9ycXVlIDQwIE5tIHZhcmlhbnQgc2hhcmVzIHRoZSA1NyBtbSBlbnZlbG9wZTsgdmVyaWZ5IHBsYW5ldGFyeSBjYXJyaWVyIHBpbiBoYXJkbmVzcyBiZWZvcmUgcnVubmluZyBzdXN0YWluZWQgbG9hZHMgYWJvdmUgMjcgTm0uIgogIF0sCiAgImdyYWRlIjogewogICAgImxhYmVsIjogIkdyYWRlIElJIMK3IEZpZWxkLUNvcnJvYm9yYXRlZCIsCiAgICAibGV2ZWwiOiAyLAogICAgInJvbWFuIjogIklJIgogIH0sCiAgImhhcmR3YXJlIjogewogICAgImJlYXJpbmdUeXBlIjogIkNyb3NzLVJvbGxlciBiZWFyaW5nIiwKICAgICJjb21tcyI6ICJDQU4tRkQgNSBNYnBzIChNSVQvUG9zL1ZlbC9Ub3JxdWUpIiwKICAgICJkaXJlY3RQcmljZVVzZCI6IDE1NSwKICAgICJlbmNvZGVycyI6ICJEdWFsIDE0LWJpdCBtYWduZXRpYyBlbmNvZGVycyIsCiAgICAiZnVsbE5hbWUiOiAiRGFtaWFvIERNLUo0MzQwUC0yRUMiLAogICAgImdlYXJSYXRpbyI6IDQwLAogICAgImdlYXJSYXRpb0Rpc3BsYXkiOiAiNDA6MSIsCiAgICAiaGVpZ2h0TW0iOiA1Ni41LAogICAgImhvbGxvd0JvcmVNbSI6IG51bGwsCiAgICAiaW5kdWN0YW5jZVVoIjogMzQwLAogICAgImtlT3V0cHV0VlBlclJhZFMiOiA0LjI0NCwKICAgICJrdEVmZmVjdGl2ZU5tUGVyQSI6IDQuMDcsCiAgICAibWFjaGluZXJpdmVyU2t1IjogImRtLWo0MzQwcC0yZWMiLAogICAgIm1hY2hpbmVyaXZlclVybCI6ICJodHRwczovL21hY2hpbmVyaXZlci5jb20vcGFydHMvZG0tajQzNDBwLTJlYyIsCiAgICAibWFudWZhY3R1cmVyIjogIkRhbWlhbyIsCiAgICAibWFzc0ciOiAzNzUsCiAgICAibWFzc0tnIjogMC4zNzUsCiAgICAibWF4Vm9sdGFnZVYiOiA0OCwKICAgICJtb2RlbCI6ICJETS1KNDM0MFAtMkVDIiwKICAgICJub0xvYWRTcGVlZE5vdGUiOiAiNTQgcnBtIEAgMjRWICgxMDggcnBtIEAgNDhWKSIsCiAgICAibm9taW5hbFZvbHRhZ2VWIjogMjQsCiAgICAib3V0ZXJEaWFtZXRlck1tIjogNTcsCiAgICAicGVha1RvcnF1ZU5tIjogMjcsCiAgICAicGhhc2VSZXNpc3RhbmNlTm90ZSI6ICIwLjgyIG9obSBub20gKDc2MC04ODAgbW9obSBzcGVjKSIsCiAgICAicGhhc2VSZXNpc3RhbmNlT2htIjogMC44MiwKICAgICJwb2xlUGFpcnMiOiAxNCwKICAgICJyYXRlZFBvd2VyVyI6IDk1LAogICAgInJhdGVkVG9ycXVlTm0iOiA5LAogICAgInJldGFpbFByaWNlRGlzcGxheSI6ICIkMTU1LSQzNDAiLAogICAgInJvbGUiOiAiT3BlbkFybSBKMy9KNCBVcHBlciBBcm0vRWxib3ciLAogICAgInRvcG9sb2d5IjogIlBsYW5ldGFyeSBRREQiLAogICAgInZvbHRhZ2VSYW5nZVYiOiAiMjQtNDhWIgogIH0sCiAgImlkIjogIlNZTi0wMDAyIiwKICAicHJpbWFyeVNvdXJjZXMiOiBbCiAgICAiRGFtaWFvIFRlY2hub2xvZ3kgRE0tSjQzNDBQLTJFQyBQcmltYXJ5IERhdGFzaGVldCAoUmV2IDIwMjYpIiwKICAgICJFbmFjdGljIE9wZW5Bcm0gMi4wIEVsYm93IEpvaW50IE1hc3MgJiBUb3JxdWUgQnVkZ2V0IERvY3VtZW50YXRpb24gKDIwMjYpIiwKICAgICJTaGVuemhlbiBEaXJlY3QgRGlzdHJpYnV0b3IgTG90IFByaWNlIFZlcmlmaWNhdGlvbiAoRGVjZW1iZXIgMjAyNikiCiAgXSwKICAic2NoZW1hVmVyc2lvbiI6ICIyLjAuMCIsCiAgInRlbGVtZXRyeUNzdiI6IHsKICAgICJieXRlcyI6IDI0NDksCiAgICAia2luZCI6ICJwaHlzaWNzLWRlcml2ZWQtbW9kZWwiLAogICAgIm5vdGUiOiAiTW9kZWxlZCBzaW51c29pZGFsIEZPQyBlbGVjdHJvbWVjaGFuaWNhbCBlbnZlbG9wZSBkZXJpdmVkIGZyb20gcHJpbWFyeSBkYXRhc2hlZXQgY29uc3RhbnRzIGF0IG5vbWluYWwgdm9sdGFnZSBhbmQgMjUgQyBhbWJpZW50LiIsCiAgICAic2hhMjU2IjogImZiNmZlMTdiYmFiNjk3Y2VjMDI4ZjgxNWRiNzQ3ZjQyMGQ1NDgwNmI1ZWI4YTkyNzRiY2QyNjU3OTQ2MWMyZmIiLAogICAgInVybCI6ICIvcmVnaXN0cnkvU1lOLTAwMDIuY3N2IgogIH0KfQo=",
+    "csv": "cnBtLG9tZWdhX3JhZF9zLGJ1c192b2x0YWdlX3YsYW1iaWVudF90ZW1wX2MscGVha190b3JxdWVfbm0sY29udGludW91c190b3JxdWVfbm0scGVha19jdXJyZW50X2EsY29udGludW91c19jdXJyZW50X2EsbWVjaF9wb3dlcl9wZWFrX3csbWVjaF9wb3dlcl9jb250X3csY29wcGVyX2xvc3NfYW1iaWVudF93LGNvcHBlcl9sb3NzXzExNWNfdwowLDAsMjQsMjUsMjcsOSw2LjYzLDIuMjEsMCwwLDYuMDEsOC4xMwoxLjI0LDAuMTMsMjQsMjUsMjcsOSw2LjYzLDIuMjEsMy41MSwxLjE3LDYuMDEsOC4xMwoyLjQ4LDAuMjYsMjQsMjUsMjcsOSw2LjYzLDIuMjEsNy4wMSwyLjM0LDYuMDEsOC4xMwozLjczLDAuMzkxLDI0LDI1LDI3LDksNi42MywyLjIxLDEwLjU1LDMuNTIsNi4wMSw4LjEzCjQuOTcsMC41MiwyNCwyNSwyNyw5LDYuNjMsMi4yMSwxNC4wNSw0LjY4LDYuMDEsOC4xMwo2LjIxLDAuNjUsMjQsMjUsMjcsOSw2LjYzLDIuMjEsMTcuNTYsNS44NSw2LjAxLDguMTMKNy40NSwwLjc4LDI0LDI1LDI3LDksNi42MywyLjIxLDIxLjA2LDcuMDIsNi4wMSw4LjEzCjguNjksMC45MSwyNCwyNSwyNyw5LDYuNjMsMi4yMSwyNC41Nyw4LjE5LDYuMDEsOC4xMwo5Ljk0LDEuMDQxLDI0LDI1LDI3LDksNi42MywyLjIxLDI4LjEsOS4zNyw2LjAxLDguMTMKMTEuMTgsMS4xNzEsMjQsMjUsMjcsOSw2LjYzLDIuMjEsMzEuNjEsMTAuNTQsNi4wMSw4LjEzCjEyLjQyLDEuMzAxLDI0LDI1LDI3LDksNi42MywyLjIxLDM1LjEyLDExLjcxLDYuMDEsOC4xMwoxMy42NiwxLjQzLDI0LDI1LDI3LDksNi42MywyLjIxLDM4LjYyLDEyLjg3LDYuMDEsOC4xMwoxNC45LDEuNTYsMjQsMjUsMjcsOSw2LjYzLDIuMjEsNDIuMTMsMTQuMDQsNi4wMSw4LjEzCjE2LjE1LDEuNjkxLDI0LDI1LDI3LDksNi42MywyLjIxLDQ1LjY2LDE1LjIyLDYuMDEsOC4xMwoxNy4zOSwxLjgyMSwyNCwyNSwyNyw5LDYuNjMsMi4yMSw0OS4xNywxNi4zOSw2LjAxLDguMTMKMTguNjMsMS45NTEsMjQsMjUsMjcsOSw2LjYzLDIuMjEsNTIuNjgsMTcuNTYsNi4wMSw4LjEzCjE5Ljg3LDIuMDgxLDI0LDI1LDI3LDksNi42MywyLjIxLDU2LjE4LDE4LjczLDYuMDEsOC4xMwoyMS4xMSwyLjIxMSwyNCwyNSwyNyw5LDYuNjMsMi4yMSw1OS42OSwxOS45LDYuMDEsOC4xMwoyMi4zNiwyLjM0MiwyNCwyNSwyNyw5LDYuNjMsMi4yMSw2My4yMiwyMS4wNyw2LjAxLDguMTMKMjMuNiwyLjQ3MSwyNCwyNSwyNyw5LDYuNjMsMi4yMSw2Ni43MywyMi4yNCw2LjAxLDguMTMKMjQuODQsMi42MDEsMjQsMjUsMjcsOSw2LjYzLDIuMjEsNzAuMjMsMjMuNDEsNi4wMSw4LjEzCjI2LjA4LDIuNzMxLDI0LDI1LDI3LDksNi42MywyLjIxLDczLjc0LDI0LjU4LDYuMDEsOC4xMwoyNy4zMiwyLjg2MSwyNCwyNSwyNyw5LDYuNjMsMi4yMSw3Ny4yNSwyNS43NSw2LjAxLDguMTMKMjguNTcsMi45OTIsMjQsMjUsMjcsOSw2LjYzLDIuMjEsODAuNzgsMjYuOTMsNi4wMSw4LjEzCjI5LjgxLDMuMTIyLDI0LDI1LDI3LDksNi42MywyLjIxLDg0LjI5LDI4LjEsNi4wMSw4LjEzCjMxLjA1LDMuMjUyLDI0LDI1LDI3LDksNi42MywyLjIxLDg3Ljc5LDI5LjI2LDYuMDEsOC4xMwozMi4yOSwzLjM4MSwyNCwyNSwyNS41NzYsOSw2LjI4LDIuMjEsODYuNDgsMzAuNDMsNi4wMSw4LjEzCjMzLjU0LDMuNTEyLDI0LDI1LDIzLjczOCw5LDUuODMsMi4yMSw4My4zNywzMS42MSw2LjAxLDguMTMKMzQuNzgsMy42NDIsMjQsMjUsMjEuOTE0LDksNS4zOCwyLjIxLDc5LjgxLDMyLjc4LDYuMDEsOC4xMwozNi4wMiwzLjc3MiwyNCwyNSwyMC4wOTEsOSw0Ljk0LDIuMjEsNzUuNzgsMzMuOTUsNi4wMSw4LjEzCjM3LjI2LDMuOTAyLDI0LDI1LDE4LjI2Nyw5LDQuNDksMi4yMSw3MS4yOCwzNS4xMiw2LjAxLDguMTMKMzguNSw0LjAzMiwyNCwyNSwxNi40NDQsOSw0LjA0LDIuMjEsNjYuMywzNi4yOSw2LjAxLDguMTMKMzkuNzUsNC4xNjMsMjQsMjUsMTQuNjA1LDksMy41OSwyLjIxLDYwLjc5LDM3LjQ2LDYuMDEsOC4xMwo0MC45OSw0LjI5MiwyNCwyNSwxMi43ODIsOSwzLjE0LDIuMjEsNTQuODcsMzguNjMsNi4wMSw4LjEzCjQyLjIzLDQuNDIyLDI0LDI1LDEwLjk1OCw5LDIuNjksMi4yMSw0OC40NiwzOS44LDYuMDEsOC4xMwo0My40Nyw0LjU1MiwyNCwyNSw5LjEzNSw5LDIuMjQsMi4yMSw0MS41OCw0MC45Nyw2LjAxLDguMTMKNDQuNzEsNC42ODIsMjQsMjUsNy4zMTEsNy4zMTEsMS44LDEuOCwzNC4yMywzNC4yMywzLjk5LDUuMzkKNDUuOTYsNC44MTMsMjQsMjUsNS40NzMsNS40NzMsMS4zNCwxLjM0LDI2LjM0LDI2LjM0LDIuMjEsMi45OQo0Ny4yLDQuOTQzLDI0LDI1LDMuNjQ5LDMuNjQ5LDAuOSwwLjksMTguMDQsMTguMDQsMSwxLjM1CjQ4LjQ0LDUuMDczLDI0LDI1LDEuODI2LDEuODI2LDAuNDUsMC40NSw5LjI2LDkuMjYsMC4yNSwwLjM0CjQ5LjY4LDUuMjAyLDI0LDI1LDAuMDAyLDAuMDAyLDAsMCwwLjAxLDAuMDEsMCwwCg==",
+    "signature": "ewogICJhbGdvcml0aG0iOiAiRWQyNTUxOSIsCiAgImNzdlNoYTI1NiI6ICJmYjZmZTE3YmJhYjY5N2NlYzAyOGY4MTVkYjc0N2Y0MjBkNTQ4MDZiNWViOGE5Mjc0YmNkMjY1Nzk0NjFjMmZiIiwKICAiY3N2VXJsIjogIi9yZWdpc3RyeS9TWU4tMDAwMi5jc3YiLAogICJkb3NzaWVySWQiOiAiU1lOLTAwMDIiLAogICJrZXlJZCI6ICJzeW5kaWNzLWVkMjU1MTktYzFkNDI4NTBlMjM3IiwKICAicGF5bG9hZEJ5dGVzIjogMzAyMywKICAicGF5bG9hZFNoYTI1NiI6ICI5MGM4NmE2M2YzMmUzNWVkZDgxYjFiOGUxYTJhMjM3NTYzOWUzODVjOGQ4YjYzYWMzMDUwMzQ0MzNlNTZlMTNkIiwKICAicGF5bG9hZFVybCI6ICIvcmVnaXN0cnkvU1lOLTAwMDIuanNvbiIsCiAgInB1YmxpY0tleVVybCI6ICIvLndlbGwta25vd24vc3luZGljcy1lZDI1NTE5Lmpzb24iLAogICJzY2hlbWFWZXJzaW9uIjogIjIuMC4wIiwKICAic2lnbmF0dXJlQmFzZTY0IjogIitvMFhtUS9DcUFEQURXbmhnTmRURHN6ZDE5dTVKUUltKzB4NE1KcW9ROHJjU1lEcDU3UC9FSitTMmVaUWlmMnJSL2NubjJ3dlJaZ3J6WkU5QjRhTkFnPT0iLAogICJzaWduZWRBdCI6ICIyMDI2LTEyLTI0VDAwOjAwOjAwWiIKfQo=",
+    "key": "ewogICJhbGdvcml0aG0iOiAiRWQyNTUxOSIsCiAgImNyZWF0ZWRBdCI6ICIyMDI2LTEyLTI0VDAwOjAwOjAwWiIsCiAgImRvbWFpbiI6ICJ0aGVzeW5kaWNzLmNvbSIsCiAgImZpbmdlcnByaW50U2hhMjU2IjogImMxZDQyODUwZTIzN2VjY2YyY2YwODUyYmMwOWI4ZDEzZWQzMDA4OWI5NmMzMjRjMWQ0ZTljMWFmOTA3ZmRlYzAiLAogICJpc3N1ZXIiOiAiVGhlIFN5bmRpY3MgTWV0cm9sb2d5IEd1aWxkIiwKICAiandrIjogewogICAgImFsZyI6ICJFZERTQSIsCiAgICAiY3J2IjogIkVkMjU1MTkiLAogICAgImtpZCI6ICJzeW5kaWNzLWVkMjU1MTktYzFkNDI4NTBlMjM3IiwKICAgICJrdHkiOiAiT0tQIiwKICAgICJ1c2UiOiAic2lnIiwKICAgICJ4IjogInBXRFFoZU5QVWtaUnZzd0Uwc0ktRUpKNDZlMzA1R0JHZGNZMkNtRGZCM00iCiAgfSwKICAia2V5SWQiOiAic3luZGljcy1lZDI1NTE5LWMxZDQyODUwZTIzNyIsCiAgInByb3RvY29sIjogInN5bmRpY3MtZWQyNTUxOS12MiIsCiAgInB1YmxpY0tleUJhc2U2NFVybCI6ICJwV0RRaGVOUFVrWlJ2c3dFMHNJLUVKSjQ2ZTMwNUdCR2RjWTJDbURmQjNNIiwKICAicHVibGljS2V5UGVtIjogIi0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tXG5NQ293QlFZREsyVndBeUVBcFdEUWhlTlBVa1pSdnN3RTBzSStFSko0NmUzMDVHQkdkY1kyQ21EZkIzTT1cbi0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLSIKfQo="
+  },
+  "result": {
+    "purchase": {
+      "count": 16,
+      "exceptions": 0,
+      "status": "match",
+      "rows": [
+        {
+          "role": "J1/J2",
+          "requested": {
+            "role": "J1/J2",
+            "model": "DM-J8009P-2EC",
+            "quantity": 4
+          },
+          "offered": {
+            "role": "J1/J2",
+            "model": "DM-J8009P-2EC",
+            "quantity": 4
+          },
+          "status": "match",
+          "reason": "Matches the purchasing row",
+          "exceptions": 0
+        },
+        {
+          "role": "J3",
+          "requested": {
+            "role": "J3",
+            "model": "DM-J4340P-2EC",
+            "quantity": 2
+          },
+          "offered": {
+            "role": "J3",
+            "model": "DM-J4340P-2EC",
+            "quantity": 2
+          },
+          "status": "match",
+          "reason": "Matches the purchasing row",
+          "exceptions": 0
+        },
+        {
+          "role": "J4",
+          "requested": {
+            "role": "J4",
+            "model": "DM-J4340-2EC",
+            "quantity": 2
+          },
+          "offered": {
+            "role": "J4",
+            "model": "DM-J4340-2EC",
+            "quantity": 2
+          },
+          "status": "match",
+          "reason": "Matches the purchasing row",
+          "exceptions": 0
+        },
+        {
+          "role": "J5-J8",
+          "requested": {
+            "role": "J5-J8",
+            "model": "DM-J4310-2EC",
+            "quantity": 8,
+            "revision": "V1.1"
+          },
+          "offered": {
+            "role": "J5-J8",
+            "model": "DM-J4310-2EC",
+            "quantity": 8,
+            "revision": "V1.1"
+          },
+          "status": "match",
+          "reason": "Matches the purchasing row",
+          "exceptions": 0
+        }
+      ]
+    },
+    "evidence": {
+      "valid": true,
+      "id": "SYN-0002",
+      "source": {
+        "json": "/registry/SYN-0002.json",
+        "csv": "/registry/SYN-0002.csv",
+        "signature": "/registry/SYN-0002.sig.json",
+        "key": "/.well-known/syndics-ed25519.json"
+      },
+      "sha256": {
+        "json": "90c86a63f32e35edd81b1b8e1a2a2375639e385c8d8b63ac305034433e56e13d",
+        "csv": "fb6fe17bbab697cec028f815db747f420d54806b5eb8a9274bcd26579461c2fb",
+        "signature": "d876aabb237da6989aa35ef66f61307986ac849b8eea8a2c0953e92da55e6196",
+        "key": "684759cc6bcfdb836fa3b09e6b77a9afdb5918ae0d4d30f42d626c57fd3a5bdd"
+      },
+      "issuer": "The Syndics Metrology Guild",
+      "fingerprint": "c1d42850e237eccf2cf0852bc09b8d13ed30089b96c324c1d4e9c1af907fdec0",
+      "signature": "Ed25519 verified",
+      "csv": "SHA-256 matches signed JSON and envelope",
+      "subject": "Damiao DM-J4340P-2EC",
+      "model": "DM-J4340P-2EC",
+      "citedRole": "OpenArm J3/J4 Upper Arm/Elbow",
+      "auditDate": "2026-12-24",
+      "type": "physics-derived-model",
+      "revision": null,
+      "claim": "Modeled torque at 0 rpm, 24 V and 25 °C. 9 N·m continuous, 27 N·m peak."
+    },
+    "role": "J4",
+    "claim": "modeled_torque",
+    "applicability": {
+      "status": "unresolved",
+      "reason": "The P model matches J3 only. Despite the J3/J4 label, J4 requires DM-J4340-2EC."
+    }
+  }
+}

@@ -11,7 +11,7 @@ Check which motor a robot design calls for, ask the supplier the right question 
 | SO-101, 7.4 V | [Choose one build](https://gist.github.com/epistemedeus/d992207c063c0a076cb165ff9fff369f/ce14952366f4018a39df1e465786be86c9e3d997#file-readme-md). A follower takes 6 × C001. A pair takes 12 servos in all (7 × C001, 2 × C044, 3 × C046). |
 | ST-3215-C046 | One data sheet prints 1:191 on its cover and 1/147 in the gear table. Ask for a photo of the gear label. |
 | OpenArm 2.0 grippers | [Compare the two parts lists](https://gist.github.com/epistemedeus/2d65ebb1e59db09607d4bf6418a463a3/92f099e7e97285a94846ba640b752a5ef99c973e#file-readme-md). For two grippers, check for 4 × MSGS3-10 and 4 × MSGS4-8. |
-| OpenArm 2.0 motors | Keep J3 `DM-J4340P-2EC` and J4 `DM-J4340-2EC` on separate lines. Ask which revision the seller will ship. |
+| OpenArm 2.0 motors | Keep J3 `DM-J4340P-2EC` and J4 `DM-J4340-2EC` separate. [Replay the two-motor correction](#one-order-two-questions). |
 
 ### When does 18 make sense?
 
@@ -37,6 +37,17 @@ Each response includes sources and a supplier question in English and Chinese. S
 ```sh
 curl -fsS https://parts-desk.epistemedeus.workers.dev/v1/parts/ST-3215-C046
 ```
+
+### One order, two questions
+
+[Save the OpenArm example](proof/openarm.json) using **Download raw file**. The offers are fictional. Use the same file for both steps.
+
+1. **Did the supplier correct the order?** In [MachineRiver](https://machineriver.com/compare?from=parts-desk), choose **Import JSON**, load the file and select **Compare lists**. Switch between **Before** and **After**. Both offers have 16 motors. A repeats the J3 model at J4. B replaces only those two motors with `DM-J4340-2EC`. All 16 now match.
+2. **Does the evidence cover the replacement?** In [The Syndics](https://thesyndics.com/coverage?from=parts-desk), choose **Rerun a result** with the original file. Record SYN-0002 supports modeled torque for J3. It does not cover the corrected J4. Ask the supplier for the exact J4 data sheet and revision.
+
+For a local replay, save the [reader](https://thesyndics.com/examples/coverage-reader.mjs) alongside the example and run `node coverage-reader.mjs openarm.json` with Node 22.18 or newer. Expect `purchase.status: match` and `applicability.status: unresolved`. Only the dossier is signed. Keep the original file for both tools. Each tool exports its own view.
+
+**Have a revised supplier quote?** [Ask about a $300 check of one revision](mailto:contact@neomorphic.io?subject=OpenArm%20parts%20comparison%20for%20one%20revision) with the changed lines, supplier questions and a reusable check.
 
 ## Compare offers privately
 
