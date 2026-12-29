@@ -10,6 +10,7 @@ Check which motor a robot design calls for, ask the supplier the right question 
 | --- | --- |
 | SO-101, 7.4 V | [Choose one build](https://gist.github.com/epistemedeus/d992207c063c0a076cb165ff9fff369f/ce14952366f4018a39df1e465786be86c9e3d997#file-readme-md). A follower takes 6 × C001. A pair takes 12 servos in all (7 × C001, 2 × C044, 3 × C046). |
 | ST-3215-C046 | One data sheet prints 1:191 on its cover and 1/147 in the gear table. Ask for a photo of the gear label. |
+| OpenArm KER 2.0 | [Check the two fastener discrepancies and price a second leader](proof/ker/). The first order leaves a spare 225 mm rod. 日本語と英語で読めます。 |
 | OpenArm 2.0 grippers | [Compare the two parts lists](https://gist.github.com/epistemedeus/2d65ebb1e59db09607d4bf6418a463a3/92f099e7e97285a94846ba640b752a5ef99c973e#file-readme-md). For two grippers, check for 4 × MSGS3-10 and 4 × MSGS4-8. |
 | OpenArm 2.0 motors | Keep J3 `DM-J4340P-2EC` and J4 `DM-J4340-2EC` separate. [Replay the two-motor correction](#one-order-two-questions). |
 

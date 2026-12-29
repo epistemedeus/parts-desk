@@ -1,0 +1,379 @@
+{
+  "inputs": {
+    "OpenArm KER.STEP": "f9fdb476bb460ca396511bdde9d528ea7bc9d15a145963cfa0e4816240dcd17a",
+    "OpenArm KER BOM.xlsx": "49082ad2eb5ef2ad6fdc0767238c87f0c38e4a8e49cd8699cd5f7475d0703edc"
+  },
+  "source": "https://github.com/enactic/openarm_hardware/releases/tag/2.0.0",
+  "scope": "One two-arm OpenArm KER leader, model 20260604_KER, AP203. The table records workbook entries. Geometry is an independent reading of the STEP file.",
+  "workbook": {
+    "sheet": "KER-OSHW",
+    "cells": {
+      "C38": 1871,
+      "F38": 4,
+      "G38": "SMALLRIG",
+      "C51": 1690,
+      "F51": 1,
+      "G51": "SMALLRIG",
+      "C56": "SCB2-4",
+      "F56": 202,
+      "G56": "MISUMI",
+      "C57": "M2-8",
+      "F57": 8,
+      "C58": "M2-10",
+      "F58": 96,
+      "C59": "M2-15",
+      "F59": 28,
+      "C60": "M3-20",
+      "F60": 8,
+      "C61": "M3-30",
+      "F61": 4,
+      "C62": "M4-10",
+      "F62": 20,
+      "C63": "M4-30",
+      "F63": 1,
+      "C64": "1/4-20UNC",
+      "F64": 4
+    }
+  },
+  "geometry": {
+    "by_outer_diameter_and_span_mm": {
+      "15x100": {
+        "coaxial": {
+          "Mirror-PIPE_15_100@51": [
+            "Mirror-PIPE_CLAMP@48",
+            "Mirror-PIPE_CLAMP@49"
+          ],
+          "Mirror-PIPE_15_100@52": [
+            "Mirror-PIPE_CLAMP@45",
+            "Mirror-PIPE_CLAMP@50"
+          ],
+          "PIPE_15_100@1": [
+            "PIPE_CLAMP@16",
+            "PIPE_CLAMP@17"
+          ],
+          "PIPE_15_100@2": [
+            "PIPE_CLAMP@18",
+            "PIPE_CLAMP@19"
+          ]
+        },
+        "distinct_segments": 4,
+        "end_check_by_solid": {
+          "124194": {
+            "plane_faces": [
+              211285,
+              221535
+            ],
+            "span_mm": 100
+          },
+          "228920": {
+            "plane_faces": [
+              9436,
+              133645
+            ],
+            "span_mm": 100
+          }
+        },
+        "min_midpoint_gap_mm": 154.57361,
+        "outer_faces": 8,
+        "placements": 4
+      },
+      "15x225": {
+        "coaxial": {
+          "PIPE_15_225@58": [
+            "CHEST_MOUNT_A@60",
+            "CHEST_MOUNT_D@55"
+          ]
+        },
+        "distinct_segments": 1,
+        "end_check_by_solid": {
+          "46441": {
+            "plane_faces": [
+              113489,
+              175926
+            ],
+            "span_mm": 225
+          }
+        },
+        "min_midpoint_gap_mm": null,
+        "outer_faces": 2,
+        "placements": 1
+      },
+      "2x8": {
+        "coaxial": {
+          "M2-8@100": [
+            "ENC_HORN@5/302",
+            "J3-J4@23"
+          ],
+          "M2-8@101": [
+            "ENC_HORN@5/302",
+            "J3-J4@23"
+          ],
+          "M2-8@102": [
+            "ENC_HORN@5/302",
+            "J3-J4@23"
+          ],
+          "M2-8@126": [
+            "ENC_HOUSING@9/301",
+            "J6-J7@27"
+          ],
+          "M2-8@127": [
+            "ENC_HOUSING@9/301",
+            "J6-J7@27"
+          ],
+          "M2-8@213": [
+            "ENC_HORN@78/302",
+            "Mirror-J3-J4@35"
+          ],
+          "M2-8@214": [
+            "ENC_HORN@78/302",
+            "Mirror-J3-J4@35"
+          ],
+          "M2-8@215": [
+            "ENC_HORN@78/302",
+            "Mirror-J3-J4@35"
+          ],
+          "M2-8@239": [
+            "ENC_HOUSING@82/301",
+            "Mirror-J6-J7@37"
+          ],
+          "M2-8@240": [
+            "ENC_HOUSING@82/301",
+            "Mirror-J6-J7@37"
+          ]
+        },
+        "distinct_segments": 10,
+        "end_check_by_solid": {
+          "31812": {
+            "plane_faces": [
+              230452,
+              248077
+            ],
+            "span_mm": 8
+          }
+        },
+        "min_midpoint_gap_mm": 4.94975,
+        "outer_faces": 20,
+        "placements": 10
+      },
+      "3x20": {
+        "coaxial": {
+          "M3-20@172": [
+            "BASE_A@32",
+            "BASE_B@33"
+          ],
+          "M3-20@173": [
+            "BASE_A@32",
+            "BASE_B@33"
+          ],
+          "M3-20@174": [
+            "BASE_A@32",
+            "BASE_B@33"
+          ],
+          "M3-20@175": [
+            "BASE_A@32",
+            "BASE_B@33"
+          ],
+          "M3-20@176": [
+            "CHEST_MOUNT_D@55"
+          ],
+          "M3-20@177": [
+            "CHEST_MOUNT_D@55"
+          ],
+          "M3-20@178": [
+            "CHEST_MOUNT_A@60"
+          ],
+          "M3-20@179": [
+            "CHEST_MOUNT_A@60"
+          ],
+          "M3-30@191": [
+            "BASE_A@32",
+            "CoreS3_RS485@34"
+          ],
+          "M3-30@192": [
+            "BASE_A@32",
+            "CoreS3_RS485@34"
+          ],
+          "M3-30@193": [
+            "BASE_A@32",
+            "CoreS3_RS485@34"
+          ],
+          "M3-30@194": [
+            "BASE_A@32",
+            "CoreS3_RS485@34"
+          ]
+        },
+        "distinct_segments": 12,
+        "end_check_by_solid": {
+          "46885": {
+            "plane_faces": [
+              148857,
+              209418
+            ],
+            "span_mm": 20
+          },
+          "47345": {
+            "plane_faces": [
+              17140,
+              131752
+            ],
+            "span_mm": 20
+          }
+        },
+        "min_midpoint_gap_mm": 10,
+        "outer_faces": 24,
+        "placements": 12
+      },
+      "3x30": {
+        "coaxial": {},
+        "distinct_segments": 0,
+        "end_check_by_solid": {},
+        "min_midpoint_gap_mm": null,
+        "outer_faces": 0,
+        "placements": 0
+      }
+    },
+    "closed_solids": 58,
+    "core_bore_matches": [
+      [
+        "M3-30@191"
+      ],
+      [
+        "M3-30@192"
+      ],
+      [
+        "M3-30@193"
+      ],
+      [
+        "M3-30@194"
+      ]
+    ],
+    "core_xy_span_mm": [
+      44,
+      44
+    ],
+    "cylinder_faces": 5802,
+    "distinct_shaft_midpoints": 373,
+    "link_bores_2_4_mm": {
+      "J3-J4@23": [
+        [
+          4.5,
+          8,
+          "100"
+        ],
+        [
+          4.5,
+          8,
+          "101"
+        ],
+        [
+          4.5,
+          8,
+          "102"
+        ],
+        [
+          6.5,
+          10,
+          "103"
+        ],
+        [
+          6.5,
+          10,
+          "104"
+        ]
+      ],
+      "J6-J7@27": [
+        [
+          4.5,
+          8,
+          "126"
+        ],
+        [
+          4.5,
+          8,
+          "127"
+        ],
+        [
+          6.5,
+          10,
+          "123"
+        ],
+        [
+          6.5,
+          10,
+          "124"
+        ],
+        [
+          6.5,
+          10,
+          "125"
+        ]
+      ],
+      "Mirror-J3-J4@35": [
+        [
+          4.5,
+          8,
+          "213"
+        ],
+        [
+          4.5,
+          8,
+          "214"
+        ],
+        [
+          4.5,
+          8,
+          "215"
+        ],
+        [
+          6.5,
+          10,
+          "216"
+        ],
+        [
+          6.5,
+          10,
+          "217"
+        ]
+      ],
+      "Mirror-J6-J7@37": [
+        [
+          4.5,
+          8,
+          "239"
+        ],
+        [
+          4.5,
+          8,
+          "240"
+        ],
+        [
+          6.5,
+          10,
+          "236"
+        ],
+        [
+          6.5,
+          10,
+          "237"
+        ],
+        [
+          6.5,
+          10,
+          "238"
+        ]
+      ]
+    },
+    "placed_solids": 509,
+    "screw_labels": {
+      "1-4-20UNC": 4,
+      "M2-10": 96,
+      "M2-15": 28,
+      "M2-4": 202,
+      "M2-8": 10,
+      "M3-20": 8,
+      "M3-30": 4,
+      "M4-10": 20,
+      "M4-30": 1
+    }
+  }
+}
