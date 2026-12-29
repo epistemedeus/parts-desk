@@ -17,7 +17,16 @@ Check which motor a robot design calls for, ask the supplier the right question 
 
 An SO-101 pair and an extra follower take 18 motors. Adding both tables for a single build also gives 18. Ask which build the buyer wants.
 
-For [Seeed kit 114993667](https://www.seeedstudio.com/SO-101-Low-Cost-AI-Arm-Kit-Pro-p-6427.html), the December 27, 2026 specification listed twelve 12 V follower motors and the parts list showed six. Both listed six 7.4 V leader motors. The [setup guide](https://wiki.seeedstudio.com/lerobot_so100m_new/) assigns six follower positions. Ask the supplier which quantity ships.
+For [Seeed kit 114993667](https://www.seeedstudio.com/SO-101-Low-Cost-AI-Arm-Kit-Pro-p-6427.html), choose the Pro build with a 12 V follower and a 7.4 V leader. The [setup guide](https://wiki.seeedstudio.com/lerobot_so100m_new/) assigns six positions to each arm. Here is how two 12-motor quotes compare.
+
+| Quote | 12 V at 1:345 | 7.4 V at 1:345 | 7.4 V at 1:191 | 7.4 V at 1:147 | Result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| A | 6 | 1 | 2 | 3 | Fits the pair |
+| B | 6 | 1 | 3 | 2 | One extra 1:191 and one missing 1:147 |
+
+[Try four motor mixes](proof/so101-mix.json). Give your agent the file without `expected`. Compare each quantity by voltage and ratio. A second 12 V follower adds six motors in the first column only.
+
+For shipping quantities, check the packing list. On December 29, 2026 the kit specification showed twelve 12 V motors and the parts list showed six. Ask the supplier to confirm any spares.
 
 [Try six order questions](proof/so101-orders.json). Give an agent just `sources`, `task` and `requests`. Compare its answers with `expected` by ID. The last two questions use the same kit. One asks what ships and the other asks how many positions the guide assigns.
 

@@ -1,0 +1,27 @@
+{
+  "build": "Seeed SO-ARM101 Pro with 12 V followers and 7.4 V leaders",
+  "sources": {
+    "motor_kit_114993667": "https://www.seeedstudio.com/SO-101-Low-Cost-AI-Arm-Kit-Pro-p-6427.html",
+    "setup": "https://wiki.seeedstudio.com/lerobot_so100m_new/",
+    "unassembled_bundle": "https://www.seeedstudio.com/SO-ARM101-Pro-Unassembled-Bundle.html"
+  },
+  "basis": "Use setup positions F1 to F6 and L1 to L6 for installation. Both product pages listed 12 follower motors in Specification and 6 in Part List on 2026-12-29. Confirm shipment and any spares with the supplier.",
+  "task": "For each synthetic order, multiply each arm's motor counts by the number of those arms and add by column. Subtract required from offered. Negative means short, positive means excess. An exact match has all zeros.",
+  "columns": ["12 V 1:345", "7.4 V 1:345", "7.4 V 1:191", "7.4 V 1:147"],
+  "motors_per_arm": {
+    "follower": [6, 0, 0, 0],
+    "leader":   [0, 1, 2, 3]
+  },
+  "orders": {
+    "pair": {"followers": 1, "leaders": 1, "offered": [6, 1, 2, 3]},
+    "voltage_swap": {"followers": 1, "leaders": 1, "offered": [5, 2, 2, 3]},
+    "ratio_swap": {"followers": 1, "leaders": 1, "offered": [6, 1, 3, 2]},
+    "one_more_follower": {"followers": 2, "leaders": 1, "offered": [12, 1, 2, 3]}
+  },
+  "expected": {
+    "pair": {"required": [6, 1, 2, 3], "delta": [0, 0, 0, 0], "exact": true},
+    "voltage_swap": {"required": [6, 1, 2, 3], "delta": [-1, 1, 0, 0], "exact": false},
+    "ratio_swap": {"required": [6, 1, 2, 3], "delta": [0, 0, 1, -1], "exact": false},
+    "one_more_follower": {"required": [12, 1, 2, 3], "delta": [0, 0, 0, 0], "exact": true}
+  }
+}
