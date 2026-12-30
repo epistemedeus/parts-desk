@@ -1,0 +1,31 @@
+{
+  "revision": "Example V4 parts order",
+  "requested": [
+    {
+      "role": "J5-J8",
+      "model": "DM-J4310-2EC",
+      "variant": "V4 Drive (24 V)",
+      "quantity": 8,
+      "revision": "V1.2"
+    }
+  ],
+  "offerRevision": "Box A",
+  "offered": [
+    {
+      "role": "J5-J8",
+      "model": "DM-J4310-2EC",
+      "variant": "V4 Drive (24 V)",
+      "quantity": 8
+    }
+  ],
+  "alternativeRevision": "Box B",
+  "alternative": [
+    {
+      "role": "J5-J8",
+      "model": "DM-J4310-2EC",
+      "variant": "V4 Drive (24 V)",
+      "quantity": 8,
+      "revision": "V1.2"
+    }
+  ]
+}

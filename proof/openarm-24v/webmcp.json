@@ -1,0 +1,41 @@
+{
+  "title": "Which motor revision was ordered?",
+  "observedUTC": "2026-12-30T16:14Z",
+  "supplier": "Robotopian",
+  "skuFamily": "DM-J4310-2EC",
+  "voltageV": 24,
+  "bundleQuantity": 8,
+  "sourceMethod": "Selected 24 V drive on each public page. Chose the matching Version with get_product in the store's WebMCP catalog. Spares omit the communication module.",
+  "observed": [
+    {
+      "drive": "V3",
+      "bundleURL": "https://robotopian.com/products/openarm-open-source-humanoid-robot-arm?variant=43532133072986",
+      "bundlePageMotorRevision": "V1.1",
+      "spareURL": "https://robotopian.com/products/damiao-dm-j4310-2ec-servo-motor?variant=42968542183514",
+      "sparePageMotorRevision": "V1.1",
+      "bundleCatalogSelection": "V3 Drive(24V)",
+      "bundleCatalogMotorRevision": null,
+      "spareCatalogSelection": "V3 Drive(24V) V1.1 / Not include"
+    },
+    {
+      "drive": "V4",
+      "bundleURL": "https://robotopian.com/products/openarm-open-source-humanoid-robot-arm?variant=43532133105754",
+      "bundlePageMotorRevision": "V1.2",
+      "spareURL": "https://robotopian.com/products/damiao-dm-j4310-2ec-servo-motor?variant=42968542707802",
+      "sparePageMotorRevision": "V1.2",
+      "bundleCatalogSelection": "V4 Drive(24V)",
+      "bundleCatalogMotorRevision": null,
+      "spareCatalogSelection": "V4 Drive(24V) V1.2 / Not include"
+    }
+  ],
+  "observations": {
+    "pageOrder": [
+      "V3",
+      "V4",
+      "V3"
+    ],
+    "v4Detail": "The V4 option displayed V1.2. The heading and first component line farther down the individual product page still named V1.1.",
+    "catalog": "No V1.1 or V1.2 appeared in either selected bundle response. Other options can appear in a selected spare response. Match the selected variant only."
+  },
+  "purpose": "Check the revision before placing or receiving an order. The order and box examples are fictional."
+}
