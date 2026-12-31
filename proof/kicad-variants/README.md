@@ -24,6 +24,12 @@ copper rails. The footprint and symbol libraries travel with the project.
 This is an export test coupon. No fabrication or electrical performance
 is specified.
 
+## Did the returned project preserve your other builds?
+
+[Compare two unpacked projects](REPLAY.md) locally. In our [one-page example](Shunt-reopening-check.pdf), the returned copy works for Trim. Switch back to Default and both lists still call for the Trim resistor. Choose the original for edits.
+
+The original ZIP contains the example and `check.py`. [Download the separate comparison command](replay.py) beside the unpacked files to run the demonstration.
+
 ## What to look for
 
 Base means the default selection. Each named selection starts from Base.
