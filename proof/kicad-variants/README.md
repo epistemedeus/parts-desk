@@ -101,6 +101,35 @@ one file for the first name and left `${VARIANT}` literal in its filename.
 A Trim fabrication PDF showed the base R1 text. Use the CSVs for this
 comparison. No editor synchronization or manufacturing workflow is tested.
 
+## Which sheet took R6 off the order?
+
+[Open the separate **Option** example](./Shunt-Option.zip) in a fresh folder.
+It contains eight KiCad project and library files. Five resistors are on the
+root sheet. R6, 100k, is on the **Option** sheet, which is excluded from
+the purchase list. The PCB carries the same exclusion.
+
+In the Shunt folder, run these commands on a copy.
+
+```sh
+kicad-cli sch export bom --fields Reference,Value,DNP,EXCLUDE_FROM_BOARD --labels Ref,Value,DNP,NoBoard --sort-field Reference --exclude-dnp -o order.csv Shunt.kicad_sch
+kicad-cli pcb export pos --format csv --units mm --side both --exclude-dnp -o machine.csv Shunt.kicad_pcb
+```
+
+With the default selection, `order.csv` has five parts. `machine.csv` still
+lists R6. Excluding a part from purchasing and excluding it from
+placement are two different decisions. If the shop must supply R6, ask
+who will buy it before sending these files.
+
+For export tools, compare the saved list to the explanation of what it
+omits. In the 0.4.0 release of [HeyPCB’s local export](https://github.com/HeyPCB/heypcb-mcp/blob/6443a9451a50d6a6a8eeaba6de138df0de819e41/README.md#L768-L788),
+the BOM had the expected five parts. A direct symbol exclusion named R6
+in the omission list. The inherited exclusion produced the same five rows
+and reported no omissions. The combined fabrication review caught the
+exclusion in both cases when we required R6.
+
+Checked with KiCad 10.0.9 on Linux. Archive SHA-256
+`7758462757905474bce4fd6a6c0bae00723b322f962b055569c14c2b0a257622`.
+
 ## Reuse
 
 Anyone may use, copy, modify, publish, distribute, sublicense or sell
