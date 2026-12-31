@@ -4,6 +4,8 @@ Check which motor a robot design calls for, ask the supplier the right question 
 
 **[Compare SO-101 C044 and C046](https://parts-desk.epistemedeus.workers.dev/v1/parts/so101)** · **[Check OpenArm J3 and J4](https://parts-desk.epistemedeus.workers.dev/v1/parts/openarm)** · **[Prices and written quotes](https://parts-desk.epistemedeus.workers.dev/v1/offers)**
 
+**[Check a KiCad assembly before requesting a quote](proof/kicad-variants/)** · Run the six-part example or compare your import against KiCad. Two exports can each list four parts and disagree on which four.
+
 ## Before you order
 
 | What you have | What to check |

@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "filename": "Shunt.kicad_pro",
+    "version": 3
+  },
+  "schematic": {
+    "variants": [
+      {
+        "name": "Trim",
+        "description": "R1 to 2k2"
+      },
+      {
+        "name": "Bench",
+        "description": "R2 DNP, R3 consigned, R4 hand fit, R5 board flag"
+      }
+    ]
+  },
+  "sheets": [
+    [
+      "ebe7999d-0c75-5dcd-85a6-d398523c6572",
+      ""
+    ]
+  ]
+}

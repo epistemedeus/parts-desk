@@ -1,0 +1,1020 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "ebe7999d-0c75-5dcd-85a6-d398523c6572")
+	(paper "A5")
+	(title_block
+		(title "Shunt  |  Assembly variants")
+		(rev "1")
+	)
+	(lib_symbols
+		(symbol "ShuntParts:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "ShuntParts:R_0805"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -2.54 1.016)
+					(end 2.54 -1.016)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(text "R4    Fit by hand, omit from positions"
+		(exclude_from_sim no)
+		(at 87 82.55 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left)
+		)
+		(uuid "092c6a69-bdd7-57a4-a9c0-2ffadde1db6f")
+	)
+	(text "SHUNT    ${VARIANT}"
+		(exclude_from_sim no)
+		(at 87 30.48 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+			)
+			(justify left)
+		)
+		(uuid "0ff9dd2a-c594-5134-bbb6-d1442c3271c0")
+	)
+	(text "R3    Supply separately, omit from BOM"
+		(exclude_from_sim no)
+		(at 87 77.47 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left)
+		)
+		(uuid "344fab9a-0fca-50e4-94a0-f04738e09136")
+	)
+	(text "TRIM"
+		(exclude_from_sim no)
+		(at 87 49.53 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left)
+		)
+		(uuid "3de30267-9b28-5cf6-9144-4b3594aac0f6")
+	)
+	(text "R1    Substitute 2k2 for 1k"
+		(exclude_from_sim no)
+		(at 87 55.88 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left)
+		)
+		(uuid "545d85e3-b7b2-52ab-9d8a-561213b11883")
+	)
+	(text "BENCH"
+		(exclude_from_sim no)
+		(at 87 66.04 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left)
+		)
+		(uuid "c4ec6e32-5224-56e1-8d20-d19b0f09dc38")
+	)
+	(text "R5    Set the schematic board exclusion flag"
+		(exclude_from_sim no)
+		(at 87 87.63 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left)
+		)
+		(uuid "cfd36ae9-9493-577d-95b1-9afef92520b9")
+	)
+	(text "Six parallel resistors across A and B"
+		(exclude_from_sim no)
+		(at 87 38.1 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left)
+		)
+		(uuid "d648b433-8c16-5276-aa20-3290d7b1f45e")
+	)
+	(text "R6    Keep as a control in all builds"
+		(exclude_from_sim no)
+		(at 87 92.71 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left)
+		)
+		(uuid "f7ccb5e9-f64e-5eb2-9c7f-2adeef602261")
+	)
+	(text "R2    Mark DNP"
+		(exclude_from_sim no)
+		(at 87 72.39 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left)
+		)
+		(uuid "fb0fb8b8-8d91-5843-b39c-0985721f95dc")
+	)
+	(junction
+		(at 50.8 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "24f04e96-73e5-5de5-a514-dbba2fd601dc")
+	)
+	(junction
+		(at 71.12 55.88)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "447ab55b-daf5-53fd-b3bf-116b61300d21")
+	)
+	(junction
+		(at 71.12 43.18)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "709438eb-ffb1-5ed9-a1db-85284acadcb6")
+	)
+	(junction
+		(at 50.8 43.18)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b87fd100-223e-5ff5-b6f3-58387fba24f6")
+	)
+	(junction
+		(at 50.8 55.88)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ba2766a1-1910-5c3f-b510-0c838d715541")
+	)
+	(junction
+		(at 71.12 81.28)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "be6de40f-a650-5e2d-bb10-d6ede39485d8")
+	)
+	(junction
+		(at 50.8 81.28)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c9da577f-4ba6-5146-8f84-181e57d9c60e")
+	)
+	(junction
+		(at 71.12 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "fa839108-4532-5753-97c0-b09ff82613da")
+	)
+	(wire
+		(pts
+			(xy 50.8 81.28) (xy 50.8 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1645c943-b127-5835-b5bd-1be51deb8b38")
+	)
+	(wire
+		(pts
+			(xy 55.88 55.88) (xy 50.8 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "19b2429f-6652-5e10-bae5-6b180dab564c")
+	)
+	(wire
+		(pts
+			(xy 71.12 30.48) (xy 71.12 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2fef7ea6-67e1-5bae-924f-349a067c2c9b")
+	)
+	(wire
+		(pts
+			(xy 66.04 55.88) (xy 71.12 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "30a09347-6a31-5b22-aed0-149dcc55450d")
+	)
+	(wire
+		(pts
+			(xy 71.12 81.28) (xy 71.12 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3203b451-bee8-5f80-b775-e8e6ce7c6897")
+	)
+	(wire
+		(pts
+			(xy 55.88 43.18) (xy 50.8 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "324c13cf-91be-5bf6-a8ce-260dd5b3c59c")
+	)
+	(wire
+		(pts
+			(xy 55.88 93.98) (xy 50.8 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "43bb527f-c09a-534d-bde7-d1e833d63230")
+	)
+	(wire
+		(pts
+			(xy 66.04 68.58) (xy 71.12 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "48477fa3-93be-5439-95b9-bc261eef64f1")
+	)
+	(wire
+		(pts
+			(xy 50.8 55.88) (xy 50.8 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4aaa3b78-9c2d-59fa-935c-1b2a6b894d39")
+	)
+	(wire
+		(pts
+			(xy 55.88 30.48) (xy 50.8 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "57351627-5f06-58a8-87bf-1baa1d824c9c")
+	)
+	(wire
+		(pts
+			(xy 71.12 43.18) (xy 71.12 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5ba6f911-9b07-5560-96fe-0baa87aef578")
+	)
+	(wire
+		(pts
+			(xy 55.88 68.58) (xy 50.8 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6b3f2074-0614-58d4-86af-71a92abe39de")
+	)
+	(wire
+		(pts
+			(xy 50.8 30.48) (xy 50.8 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7cda099e-4ba2-5c36-9df3-803e63729466")
+	)
+	(wire
+		(pts
+			(xy 66.04 43.18) (xy 71.12 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8fe46d7c-8882-5f20-b685-415a53debe27")
+	)
+	(wire
+		(pts
+			(xy 71.12 55.88) (xy 71.12 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "94004d81-6fa5-5f28-8332-66509fa59313")
+	)
+	(wire
+		(pts
+			(xy 50.8 43.18) (xy 50.8 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a4601064-a795-59cc-8a8a-c263244377fe")
+	)
+	(wire
+		(pts
+			(xy 66.04 81.28) (xy 71.12 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b01868bc-c430-5a6e-87f6-5b747ad53b6b")
+	)
+	(wire
+		(pts
+			(xy 66.04 93.98) (xy 71.12 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b447afb0-e556-57ac-aae2-634c30a0e7a3")
+	)
+	(wire
+		(pts
+			(xy 66.04 30.48) (xy 71.12 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c4f1d3e6-9244-5002-bdca-36c0c6f1b362")
+	)
+	(wire
+		(pts
+			(xy 50.8 68.58) (xy 50.8 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ce8cb3ed-b22c-5090-86a1-3b7f820da76b")
+	)
+	(wire
+		(pts
+			(xy 55.88 81.28) (xy 50.8 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d28ef20d-8ec4-5598-acf5-a242a3614385")
+	)
+	(wire
+		(pts
+			(xy 71.12 68.58) (xy 71.12 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f974822e-937e-5de8-8da3-1e4d8c4d6311")
+	)
+	(label "B"
+		(at 71.12 30.48 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "ab2b9d01-584d-5778-a73c-80422cf8d7da")
+	)
+	(label "A"
+		(at 50.8 30.48 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "f4c37fa4-30f7-5da9-a1ff-11000397fd1c")
+	)
+	(symbol
+		(lib_id "ShuntParts:R")
+		(at 60.96 43.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "077ef3d4-948e-50cd-a7d2-daeedad3a334")
+		(property "Reference" "R2"
+			(at 60.96 39.37 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "4k7"
+			(at 60.96 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "ShuntParts:R_0805"
+			(at 60.96 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 60.96 43.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 60.96 43.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "181a0ead-b5cf-51f4-916c-e9eff02b1174")
+		)
+		(pin "2"
+			(uuid "fd4b15bb-1cfb-56b6-8d12-28dee1162bbb")
+		)
+		(instances
+			(project "Shunt"
+				(path "/ebe7999d-0c75-5dcd-85a6-d398523c6572"
+					(reference "R2")
+					(unit 1)
+					(variant
+						(name "Bench")
+						(dnp yes)
+					)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "ShuntParts:R")
+		(at 60.96 68.58 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "59b845f5-feed-5694-8270-8b3bb28b580e")
+		(property "Reference" "R4"
+			(at 60.96 64.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "22k"
+			(at 60.96 72.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "ShuntParts:R_0805"
+			(at 60.96 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 60.96 68.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 60.96 68.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e1f29201-8169-5b29-bed6-a4d0dd3d8c94")
+		)
+		(pin "2"
+			(uuid "9b038e3a-1ad3-5fe2-9865-b7406f51d0d5")
+		)
+		(instances
+			(project "Shunt"
+				(path "/ebe7999d-0c75-5dcd-85a6-d398523c6572"
+					(reference "R4")
+					(unit 1)
+					(variant
+						(name "Bench")
+						(in_pos_files no)
+					)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "ShuntParts:R")
+		(at 60.96 30.48 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5bcf4a5b-c0e5-5ae3-9d85-8f6fc1e4f34d")
+		(property "Reference" "R1"
+			(at 60.96 26.67 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1k"
+			(at 60.96 34.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "ShuntParts:R_0805"
+			(at 60.96 30.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 60.96 30.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 60.96 30.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a84d2874-bb5e-556d-a797-c61603e9e6e5")
+		)
+		(pin "2"
+			(uuid "23cf2894-5233-5934-9be5-27c823d04a72")
+		)
+		(instances
+			(project "Shunt"
+				(path "/ebe7999d-0c75-5dcd-85a6-d398523c6572"
+					(reference "R1")
+					(unit 1)
+					(variant
+						(name "Trim")
+						(field
+							(name "Value")
+							(value "2k2")
+						)
+					)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "ShuntParts:R")
+		(at 60.96 81.28 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7caa0fc6-ce75-5575-bba4-a27677296656")
+		(property "Reference" "R5"
+			(at 60.96 77.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "47k"
+			(at 60.96 85.09 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "ShuntParts:R_0805"
+			(at 60.96 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 60.96 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 60.96 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3f04f163-621c-5fb0-9a90-54865212ae74")
+		)
+		(pin "2"
+			(uuid "4e099d86-7042-556b-af60-fcae23270daa")
+		)
+		(instances
+			(project "Shunt"
+				(path "/ebe7999d-0c75-5dcd-85a6-d398523c6572"
+					(reference "R5")
+					(unit 1)
+					(variant
+						(name "Bench")
+						(on_board no)
+					)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "ShuntParts:R")
+		(at 60.96 55.88 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ba42b444-fec4-59de-86f0-04b0c17e058b")
+		(property "Reference" "R3"
+			(at 60.96 52.07 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 60.96 59.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "ShuntParts:R_0805"
+			(at 60.96 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 60.96 55.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 60.96 55.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9cc08e23-0549-558a-a68b-48729e3b44a6")
+		)
+		(pin "2"
+			(uuid "bd2bf27d-40c0-562a-aec8-1321bc13bab2")
+		)
+		(instances
+			(project "Shunt"
+				(path "/ebe7999d-0c75-5dcd-85a6-d398523c6572"
+					(reference "R3")
+					(unit 1)
+					(variant
+						(name "Bench")
+						(in_bom no)
+					)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "ShuntParts:R")
+		(at 60.96 93.98 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "de33ac77-b118-59d9-a5be-5db497177d9f")
+		(property "Reference" "R6"
+			(at 60.96 90.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100k"
+			(at 60.96 97.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "ShuntParts:R_0805"
+			(at 60.96 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 60.96 93.98 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 60.96 93.98 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c1117352-7156-54ee-8080-715ce8a467da")
+		)
+		(pin "2"
+			(uuid "d265a241-5bdc-5ef7-9aa7-caf3a736d7d6")
+		)
+		(instances
+			(project "Shunt"
+				(path "/ebe7999d-0c75-5dcd-85a6-d398523c6572"
+					(reference "R6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)
