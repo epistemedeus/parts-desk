@@ -8,6 +8,8 @@ Check which motor a robot design calls for, ask the supplier the right question 
 
 [Trace a ring light capacitor across two exports](proof/ring-reference/). Both lists contain nine parts. The schematic calls one C8 and the board calls it C6.
 
+[Before you approve a board quote](proof/board-quote/). A reel check settled a footprint question. The same kit kept ten parts on the order and took them off the machine list.
+
 ## Before you order
 
 | What you have | What to check |
