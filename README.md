@@ -6,6 +6,8 @@ Check which motor a robot design calls for, ask the supplier the right question 
 
 **[Check a KiCad project before ordering](proof/kicad-variants/REPLAY.md)** · An editable copy of our six-part board kept all six rows but changed R1 from 1k to 2k2. [See the one-page result](proof/kicad-variants/Shunt-reopening-check.pdf) or [try the example](proof/kicad-variants/).
 
+[Trace a ring light capacitor across two exports](proof/ring-reference/). Both lists contain nine parts. The schematic calls one C8 and the board calls it C6.
+
 ## Before you order
 
 | What you have | What to check |
